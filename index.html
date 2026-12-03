@@ -1,0 +1,2620 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ClassPulse Accessible Quiz — CompTIA Core 1 Module 3</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Font Awesome for clean UI icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                }
+            }
+        }
+    </script>
+</head>
+<body class="bg-slate-100 text-slate-900 font-sans min-h-screen flex flex-col selection:bg-indigo-100 selection:text-indigo-900">
+
+    <!-- Skip to Main Content Link (Visible on Keyboard Focus) -->
+    <a href="#main-content" class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:px-5 focus:py-3 focus:rounded-xl focus:bg-indigo-700 focus:text-white focus:font-bold focus:shadow-lg focus:outline-none focus:ring-4 focus:ring-amber-400">
+        Skip to main quiz content
+    </a>
+
+    <!-- Screen Reader Live Announcer Regions -->
+    <div id="sr-polite" class="sr-only" aria-live="polite" aria-atomic="true"></div>
+    <div id="sr-assertive" class="sr-only" aria-live="assertive" aria-atomic="true"></div>
+
+    <!-- Top Navigation / Header -->
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
+        <div class="max-w-5xl mx-auto px-4 sm:px-6 lg:px-8 min-h-16 py-2 flex flex-wrap items-center justify-between gap-3">
+            <!-- Brand / Title -->
+            <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-indigo-600 text-white flex items-center justify-center shadow-sm shrink-0" aria-hidden="true">
+                    <i class="fa-solid fa-chalkboard-user text-lg"></i>
+                </div>
+                <div>
+                    <h1 class="text-lg sm:text-xl font-bold text-slate-900 leading-tight">ClassPulse Quiz</h1>
+                    <p class="text-xs text-slate-600">CompTIA Core 1 • Module 3 (Accessible)</p>
+                </div>
+            </div>
+
+            <!-- Live Score & Controls -->
+            <div class="flex flex-wrap items-center gap-2 sm:gap-3">
+                <!-- Live Score Pill -->
+                <div role="status" aria-label="Current quiz score" class="bg-slate-100 border border-slate-300 px-3 py-1.5 rounded-xl flex items-center gap-2 text-sm font-semibold">
+                    <i class="fa-solid fa-star text-amber-600" aria-hidden="true"></i>
+                    <span class="text-slate-700">Score:</span>
+                    <span id="live-score" class="text-indigo-700 font-bold">0</span>
+                    <span class="text-slate-500" aria-hidden="true">/</span>
+                    <span class="sr-only">correct out of</span>
+                    <span id="answered-count" class="text-slate-800">0</span>
+                    <span class="sr-only">questions answered</span>
+                </div>
+
+                <!-- Keyboard Shortcuts Help Button -->
+                <button type="button" id="shortcuts-btn" onclick="openShortcutsModal()" aria-label="View keyboard shortcuts" class="p-2.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-800 transition flex items-center gap-1.5 text-sm font-medium focus:outline-none focus-visible:ring-4 focus-visible:ring-indigo-500">
+                    <i class="fa-solid fa-keyboard text-indigo-600" aria-hidden="true"></i>
+                    <span class="hidden xl:inline">Shortcuts</span>
+                </button>
+
+                <!-- Presentation Font Size Toggle -->
+                <button type="button" id="toggle-projector-btn" onclick="toggleProjectorMode()" aria-pressed="false" class="p-2.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-800 transition flex items-center gap-1.5 text-sm font-medium focus:outline-none focus-visible:ring-4 focus-visible:ring-indigo-500">
+                    <i class="fa-solid fa-tv text-indigo-600" aria-hidden="true"></i>
+                    <span class="hidden lg:inline">Projector Size</span>
+                    <span class="sr-only lg:hidden">Toggle Projector Text Size</span>
+                </button>
+
+                <!-- Manage / Import Questions Button -->
+                <button type="button" id="manage-btn" onclick="openManageModal()" class="px-3.5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-semibold text-sm shadow-sm transition flex items-center gap-2 focus:outline-none focus-visible:ring-4 focus-visible:ring-indigo-500 focus-visible:ring-offset-2">
+                    <i class="fa-solid fa-layer-group" aria-hidden="true"></i>
+                    <span>Manage (<span id="header-total-q">50</span><span class="sr-only"> questions</span>)</span>
+                </button>
+            </div>
+        </div>
+        <!-- Accessible Progress Bar -->
+        <div role="progressbar" id="quiz-progressbar" aria-label="Quiz progress" aria-valuemin="1" aria-valuemax="50" aria-valuenow="1" class="w-full bg-slate-200 h-2">
+            <div id="progress-bar-fill" class="bg-indigo-600 h-2 transition-all duration-300" style="width: 2%;"></div>
+        </div>
+    </header>
+
+    <!-- Visual Toast Notification Banner -->
+    <div id="toast-container" aria-hidden="true" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- Main Content Area -->
+    <main id="main-content" tabindex="-1" class="flex-grow max-w-4xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8 flex flex-col focus:outline-none">
+
+        <!-- Quiz Active View -->
+        <div id="quiz-view" class="flex flex-col gap-6">
+            
+            <!-- Question Toolbar: Counter, Multi-Select Badge, Jump Selector, Shuffle -->
+            <nav aria-label="Question navigation tools" class="flex flex-wrap items-center justify-between gap-3 bg-white p-3.5 sm:px-5 rounded-2xl border border-slate-200 shadow-sm">
+                <div class="flex flex-wrap items-center gap-2.5">
+                    <span id="question-counter-badge" class="px-3 py-1 rounded-lg bg-indigo-50 text-indigo-800 font-bold text-sm border border-indigo-200">
+                        Question 1 of 50
+                    </span>
+                    <span id="multi-select-badge" class="hidden px-2.5 py-1 rounded-lg bg-amber-100 text-amber-950 font-bold text-xs border border-amber-300">
+                        Select 2 answers • Selected 0 of 2
+                    </span>
+                    <span id="question-status-pill" class="hidden px-2.5 py-0.5 rounded-md text-xs font-bold"></span>
+                </div>
+
+                <div class="flex items-center gap-2 sm:gap-3">
+                    <!-- Jump to Question Dropdown -->
+                    <div class="flex items-center gap-2">
+                        <label for="jump-select" class="text-xs font-bold text-slate-700 uppercase tracking-wider">Jump to:</label>
+                        <select id="jump-select" onchange="jumpToQuestion(this.value)" class="bg-slate-50 border border-slate-300 text-slate-900 text-sm rounded-xl focus:outline-none focus-visible:ring-4 focus-visible:ring-indigo-500 px-3 py-1.5 font-medium cursor-pointer max-w-[200px] sm:max-w-[260px]">
+                            <option value="0">Q1</option>
+                        </select>
+                    </div>
+
+                    <!-- Shuffle Toggle -->
+                    <button type="button" onclick="shuffleQuestions()" aria-label="Shuffle question order" title="Shuffle Question Order" class="p-2.5 rounded-xl border border-slate-300 hover:bg-slate-100 text-slate-700 transition text-sm focus:outline-none focus-visible:ring-4 focus-visible:ring-indigo-500">
+                        <i class="fa-solid fa-shuffle" aria-hidden="true"></i>
+                    </button>
+                </div>
+            </nav>
+
+            <!-- Accessible Keyboard Shortcuts Bar -->
+            <section aria-label="Available keyboard shortcuts" class="bg-indigo-50/90 border border-indigo-200 rounded-2xl px-4 py-3 text-xs text-slate-800 flex flex-wrap items-center gap-x-4 gap-y-2 shadow-sm">
+                <span class="font-bold text-indigo-900 flex items-center gap-1.5">
+                    <i class="fa-solid fa-universal-access text-indigo-700" aria-hidden="true"></i>
+                    <span>Keyboard Shortcuts:</span>
+                </span>
+                <span><kbd class="px-1.5 py-0.5 bg-white border border-indigo-200 rounded font-mono font-bold text-indigo-950">A–G</kbd> / <kbd class="px-1.5 py-0.5 bg-white border border-indigo-200 rounded font-mono font-bold text-indigo-950">1–7</kbd> Select/Toggle Option</span>
+                <span><kbd class="px-1.5 py-0.5 bg-white border border-indigo-200 rounded font-mono font-bold text-indigo-950">Enter</kbd> Check Answer / Next</span>
+                <span><kbd class="px-1.5 py-0.5 bg-white border border-indigo-200 rounded font-mono font-bold text-indigo-950">Alt+N</kbd> / <kbd class="px-1.5 py-0.5 bg-white border border-indigo-200 rounded font-mono font-bold text-indigo-950">Alt+P</kbd> Next / Prev</span>
+                <span><kbd class="px-1.5 py-0.5 bg-white border border-indigo-200 rounded font-mono font-bold text-indigo-950">Alt+Q</kbd> Read Question</span>
+                <span><kbd class="px-1.5 py-0.5 bg-white border border-indigo-200 rounded font-mono font-bold text-indigo-950">Alt+E</kbd> Read Explanation</span>
+                <span><kbd class="px-1.5 py-0.5 bg-white border border-indigo-200 rounded font-mono font-bold text-indigo-950">Alt+S</kbd> Read Score</span>
+            </section>
+
+            <!-- Question Card -->
+            <section id="question-region" role="region" tabindex="-1" aria-label="Question 1 of 50" class="bg-white rounded-3xl border border-slate-200 shadow-sm overflow-hidden focus:outline-none focus-visible:ring-4 focus-visible:ring-indigo-500">
+                <!-- Question Prompt -->
+                <div class="p-6 sm:p-8 border-b border-slate-200">
+                    <h2 id="question-heading" tabindex="-1" class="text-xl sm:text-2xl font-bold text-slate-900 leading-relaxed focus:outline-none focus-visible:ring-4 focus-visible:ring-indigo-500 rounded-lg">
+                        Loading question...
+                    </h2>
+                    <p id="keyboard-hint-text" class="text-xs text-slate-600 mt-2">
+                        Press A through E or 1 through 5 (or Arrow keys) to toggle options, then press Enter to check your answer.
+                    </p>
+                </div>
+
+                <!-- Answer Choices Container (Semantic Radio Group or Checkbox Group) -->
+                <div id="options-container" role="radiogroup" aria-labelledby="question-heading" class="p-6 sm:p-8 flex flex-col gap-3.5 bg-slate-50/70">
+                    <!-- Options injected via JS -->
+                </div>
+
+                <!-- Action Bar (Check Answer / Navigation) -->
+                <div class="p-4 sm:px-8 sm:py-5 bg-white border-t border-slate-200 flex flex-wrap items-center justify-between gap-4">
+                    <button type="button" id="prev-btn" onclick="prevQuestion()" aria-label="Previous question (Shortcut: Alt plus P)" class="px-4 py-2.5 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed text-slate-800 font-semibold text-sm transition flex items-center gap-2 focus:outline-none focus-visible:ring-4 focus-visible:ring-indigo-500">
+                        <i class="fa-solid fa-arrow-left" aria-hidden="true"></i>
+                        <span>Previous</span>
+                    </button>
+
+                    <div class="flex flex-wrap items-center gap-3 ml-auto">
+                        <!-- Check Answer Button -->
+                        <button type="button" id="check-btn" onclick="checkAnswer()" disabled class="px-6 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 disabled:bg-slate-300 disabled:text-slate-600 disabled:cursor-not-allowed text-white font-bold text-sm sm:text-base shadow-sm transition flex items-center gap-2 focus:outline-none focus-visible:ring-4 focus-visible:ring-indigo-500 focus-visible:ring-offset-2">
+                            <i class="fa-solid fa-check-circle" aria-hidden="true"></i>
+                            <span>Check Answer</span>
+                        </button>
+
+                        <!-- Next / Finish Button -->
+                        <button type="button" id="next-btn" onclick="nextQuestion()" class="px-5 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-900 text-white font-semibold text-sm sm:text-base transition flex items-center gap-2 focus:outline-none focus-visible:ring-4 focus-visible:ring-indigo-500 focus-visible:ring-offset-2">
+                            <span id="next-btn-text">Next Question</span>
+                            <i class="fa-solid fa-arrow-right" aria-hidden="true"></i>
+                        </button>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Feedback & Detailed Explanation Card (Hidden until checked) -->
+            <section id="feedback-card" role="region" tabindex="-1" aria-labelledby="feedback-title" class="hidden rounded-3xl border-2 overflow-hidden shadow-md transition-all duration-300 focus:outline-none focus-visible:ring-4 focus-visible:ring-indigo-500">
+                <!-- Result Banner -->
+                <div id="feedback-banner" class="px-6 py-4 flex flex-wrap items-center justify-between gap-2">
+                    <div class="flex items-center gap-3">
+                        <div id="feedback-icon" aria-hidden="true" class="w-9 h-9 rounded-full flex items-center justify-center text-lg font-bold shrink-0"></div>
+                        <div>
+                            <h3 id="feedback-title" tabindex="-1" class="text-lg sm:text-xl font-extrabold tracking-tight focus:outline-none focus-visible:ring-4 focus-visible:ring-white rounded">Correct!</h3>
+                            <p id="feedback-subtitle" class="text-sm font-medium opacity-95"></p>
+                        </div>
+                    </div>
+                    <span id="correct-letter-badge" class="px-3.5 py-1.5 rounded-xl font-bold text-sm uppercase tracking-wide">
+                        Correct Answer: Option A
+                    </span>
+                </div>
+
+                <!-- Detailed Explanation Body -->
+                <div class="p-6 sm:p-8 bg-white">
+                    <div class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-slate-600 mb-3">
+                        <i class="fa-solid fa-lightbulb text-amber-600 text-sm" aria-hidden="true"></i>
+                        <span>Detailed Explanation</span>
+                    </div>
+                    <div id="explanation-content" class="space-y-4 text-slate-800 text-base sm:text-lg leading-relaxed">
+                        <!-- Paragraphs injected via JS -->
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <!-- Quiz Summary / End Screen (Hidden by default) -->
+        <section id="summary-view" aria-labelledby="summary-heading" class="hidden bg-white rounded-3xl border border-slate-200 shadow-sm p-6 sm:p-10 text-center max-w-2xl mx-auto w-full my-auto">
+            <div class="w-20 h-20 rounded-2xl bg-indigo-100 text-indigo-700 flex items-center justify-center mx-auto mb-6 text-4xl shadow-inner" aria-hidden="true">
+                <i class="fa-solid fa-trophy"></i>
+            </div>
+            <h2 id="summary-heading" tabindex="-1" class="text-2xl sm:text-3xl font-extrabold text-slate-900 mb-2 focus:outline-none focus-visible:ring-4 focus-visible:ring-indigo-500 rounded-lg">Session Complete!</h2>
+            <p class="text-slate-600 mb-8">Here is your performance summary on CompTIA Core 1 Module 3.</p>
+
+            <!-- Stats Grid -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4 mb-8">
+                <div class="bg-slate-50 border border-slate-200 rounded-2xl p-4">
+                    <div class="text-xs font-bold uppercase text-slate-600 mb-1">Score</div>
+                    <div id="summary-score" class="text-2xl sm:text-3xl font-extrabold text-indigo-700">0/0</div>
+                </div>
+                <div class="bg-emerald-50 border border-emerald-200 rounded-2xl p-4">
+                    <div class="text-xs font-bold uppercase text-emerald-800 mb-1">Accuracy</div>
+                    <div id="summary-percent" class="text-2xl sm:text-3xl font-extrabold text-emerald-800">0%</div>
+                </div>
+                <div class="bg-rose-50 border border-rose-200 rounded-2xl p-4">
+                    <div class="text-xs font-bold uppercase text-rose-800 mb-1">Missed</div>
+                    <div id="summary-missed" class="text-2xl sm:text-3xl font-extrabold text-rose-800">0</div>
+                </div>
+            </div>
+
+            <!-- Action Buttons -->
+            <div class="flex flex-col sm:flex-row items-center justify-center gap-3">
+                <button type="button" id="review-missed-btn" onclick="reviewMissedQuestions()" class="w-full sm:w-auto px-5 py-3 rounded-xl bg-rose-600 hover:bg-rose-700 text-white font-bold text-sm transition flex items-center justify-center gap-2 focus:outline-none focus-visible:ring-4 focus-visible:ring-rose-500">
+                    <i class="fa-solid fa-rotate-left" aria-hidden="true"></i>
+                    <span>Review Missed Questions</span>
+                </button>
+                <button type="button" onclick="restartQuiz(false)" class="w-full sm:w-auto px-5 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm transition flex items-center justify-center gap-2 focus:outline-none focus-visible:ring-4 focus-visible:ring-indigo-500">
+                    <i class="fa-solid fa-play" aria-hidden="true"></i>
+                    <span>Restart All Questions</span>
+                </button>
+                <button type="button" onclick="restartQuiz(true)" class="w-full sm:w-auto px-5 py-3 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-800 font-bold text-sm transition flex items-center justify-center gap-2 focus:outline-none focus-visible:ring-4 focus-visible:ring-indigo-500">
+                    <i class="fa-solid fa-shuffle" aria-hidden="true"></i>
+                    <span>Shuffle & Restart</span>
+                </button>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Accessible Keyboard Shortcuts Dialog -->
+    <div id="shortcuts-modal" role="dialog" aria-modal="true" aria-labelledby="shortcuts-modal-title" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl border border-slate-200 shadow-2xl w-full max-w-lg overflow-hidden">
+            <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between bg-slate-50">
+                <h2 id="shortcuts-modal-title" class="text-lg font-bold text-slate-900">Keyboard & Screen Reader Shortcuts</h2>
+                <button type="button" onclick="closeShortcutsModal()" aria-label="Close shortcuts dialog" class="w-9 h-9 rounded-xl hover:bg-slate-200 text-slate-700 flex items-center justify-center transition focus:outline-none focus-visible:ring-4 focus-visible:ring-indigo-500">
+                    <i class="fa-solid fa-xmark text-lg" aria-hidden="true"></i>
+                </button>
+            </div>
+            <div class="p-6 space-y-3 text-sm text-slate-800">
+                <div class="flex justify-between items-center py-2 border-b border-slate-100">
+                    <span class="font-medium">Move focus between options</span>
+                    <kbd class="px-2.5 py-1 rounded bg-slate-100 border border-slate-300 font-mono text-xs font-bold">Up / Down / Left / Right</kbd>
+                </div>
+                <div class="flex justify-between items-center py-2 border-b border-slate-100">
+                    <span class="font-medium">Directly select or toggle Option A through G</span>
+                    <kbd class="px-2.5 py-1 rounded bg-slate-100 border border-slate-300 font-mono text-xs font-bold">A–G or 1–7</kbd>
+                </div>
+                <div class="flex justify-between items-center py-2 border-b border-slate-100">
+                    <span class="font-medium">Toggle focused checkbox option (multi-select)</span>
+                    <kbd class="px-2.5 py-1 rounded bg-slate-100 border border-slate-300 font-mono text-xs font-bold">Space</kbd>
+                </div>
+                <div class="flex justify-between items-center py-2 border-b border-slate-100">
+                    <span class="font-medium">Check answer (or go Next if checked)</span>
+                    <kbd class="px-2.5 py-1 rounded bg-slate-100 border border-slate-300 font-mono text-xs font-bold">Enter</kbd>
+                </div>
+                <div class="flex justify-between items-center py-2 border-b border-slate-100">
+                    <span class="font-medium">Go to Next / Previous Question</span>
+                    <kbd class="px-2.5 py-1 rounded bg-slate-100 border border-slate-300 font-mono text-xs font-bold">Alt + N / Alt + P</kbd>
+                </div>
+                <div class="flex justify-between items-center py-2 border-b border-slate-100">
+                    <span class="font-medium">Re-read current Question & Options aloud</span>
+                    <kbd class="px-2.5 py-1 rounded bg-slate-100 border border-slate-300 font-mono text-xs font-bold">Alt + Q (or R)</kbd>
+                </div>
+                <div class="flex justify-between items-center py-2 border-b border-slate-100">
+                    <span class="font-medium">Re-read Result & Full Explanation aloud</span>
+                    <kbd class="px-2.5 py-1 rounded bg-slate-100 border border-slate-300 font-mono text-xs font-bold">Alt + E (or E on A–D)</kbd>
+                </div>
+                <div class="flex justify-between items-center py-2 border-b border-slate-100">
+                    <span class="font-medium">Announce current Score & Progress</span>
+                    <kbd class="px-2.5 py-1 rounded bg-slate-100 border border-slate-300 font-mono text-xs font-bold">Alt + S</kbd>
+                </div>
+                <div class="flex justify-between items-center py-2">
+                    <span class="font-medium">Close open dialog</span>
+                    <kbd class="px-2.5 py-1 rounded bg-slate-100 border border-slate-300 font-mono text-xs font-bold">Escape</kbd>
+                </div>
+            </div>
+            <div class="px-6 py-3.5 border-t border-slate-200 bg-slate-50 flex justify-end">
+                <button type="button" onclick="closeShortcutsModal()" class="px-5 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-semibold transition focus:outline-none focus-visible:ring-4 focus-visible:ring-indigo-500">
+                    Got It
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Accessible Manage & Import Questions Modal -->
+    <div id="manage-modal" role="dialog" aria-modal="true" aria-labelledby="manage-modal-title" class="fixed inset-0 z-50 hidden bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl border border-slate-200 shadow-2xl w-full max-w-4xl max-h-[90vh] flex flex-col overflow-hidden">
+            
+            <!-- Modal Header -->
+            <div class="px-6 py-4 border-b border-slate-200 flex items-center justify-between bg-slate-50">
+                <div class="flex items-center gap-3">
+                    <div class="w-9 h-9 rounded-xl bg-indigo-600 text-white flex items-center justify-center" aria-hidden="true">
+                        <i class="fa-solid fa-database"></i>
+                    </div>
+                    <div>
+                        <h2 id="manage-modal-title" class="text-lg font-bold text-slate-900">Manage Classroom Question Bank</h2>
+                        <p class="text-xs text-slate-600">Auto-saved locally in your browser • Preloaded with CompTIA Core 1 Module 3</p>
+                    </div>
+                </div>
+                <button type="button" onclick="closeManageModal()" aria-label="Close question bank manager" class="w-9 h-9 rounded-xl hover:bg-slate-200 text-slate-700 flex items-center justify-center transition focus:outline-none focus-visible:ring-4 focus-visible:ring-indigo-500">
+                    <i class="fa-solid fa-xmark text-lg" aria-hidden="true"></i>
+                </button>
+            </div>
+
+            <!-- Modal Navigation Tabs -->
+            <div role="tablist" aria-label="Question bank management sections" class="flex border-b border-slate-200 px-6 bg-white gap-6 text-sm font-semibold overflow-x-auto">
+                <button type="button" role="tab" aria-selected="true" aria-controls="modal-tab-list" onclick="switchModalTab('list')" id="tab-btn-list" class="py-3.5 border-b-2 border-indigo-600 text-indigo-700 transition whitespace-nowrap focus:outline-none focus-visible:ring-4 focus-visible:ring-indigo-500">
+                    <i class="fa-solid fa-list-ol mr-1.5" aria-hidden="true"></i>Question List (<span id="modal-q-count">50</span>)
+                </button>
+                <button type="button" role="tab" aria-selected="false" aria-controls="modal-tab-bulk" onclick="switchModalTab('bulk')" id="tab-btn-bulk" class="py-3.5 border-b-2 border-transparent text-slate-600 hover:text-slate-900 transition whitespace-nowrap focus:outline-none focus-visible:ring-4 focus-visible:ring-indigo-500">
+                    <i class="fa-solid fa-file-import mr-1.5" aria-hidden="true"></i>Bulk Import (Text / JSON)
+                </button>
+                <button type="button" role="tab" aria-selected="false" aria-controls="modal-tab-single" onclick="switchModalTab('single')" id="tab-btn-single" class="py-3.5 border-b-2 border-transparent text-slate-600 hover:text-slate-900 transition whitespace-nowrap focus:outline-none focus-visible:ring-4 focus-visible:ring-indigo-500">
+                    <i class="fa-solid fa-plus-circle mr-1.5" aria-hidden="true"></i>Add Single Question
+                </button>
+            </div>
+
+            <!-- Modal Body (Scrollable) -->
+            <div class="p-6 overflow-y-auto flex-grow space-y-6">
+
+                <!-- TAB 1: QUESTION LIST & BACKUP -->
+                <div id="modal-tab-list" role="tabpanel" aria-labelledby="tab-btn-list" class="space-y-4">
+                    <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-200">
+                        <span class="text-sm font-semibold text-slate-700">Manage saved questions or download a backup file:</span>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <button type="button" onclick="exportQuestionsJSON()" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-xs font-semibold transition flex items-center gap-1.5 focus:outline-none focus-visible:ring-4 focus-visible:ring-indigo-500">
+                                <i class="fa-solid fa-download" aria-hidden="true"></i>
+                                <span>Export Backup (.JSON)</span>
+                            </button>
+                            <button type="button" onclick="confirmResetSample()" class="px-3.5 py-2 rounded-xl border border-rose-300 bg-rose-50 hover:bg-rose-100 text-rose-800 text-xs font-semibold transition flex items-center gap-1.5 focus:outline-none focus-visible:ring-4 focus-visible:ring-rose-500">
+                                <i class="fa-solid fa-rotate-left" aria-hidden="true"></i>
+                                <span>Reset to Default 50 Questions</span>
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Inline Reset Confirmation Banner -->
+                    <div id="reset-confirm-box" role="region" aria-label="Confirm reset" class="hidden bg-rose-50 border border-rose-300 rounded-2xl p-4 flex flex-wrap items-center justify-between gap-3">
+                        <span class="text-sm text-rose-900 font-medium">Are you sure? This will restore the original 50 CompTIA Core 1 Module 3 questions.</span>
+                        <div class="flex items-center gap-2">
+                            <button type="button" onclick="executeResetSample()" class="px-3 py-1.5 rounded-lg bg-rose-700 text-white text-xs font-bold hover:bg-rose-800 focus:outline-none focus-visible:ring-4 focus-visible:ring-rose-500">Yes, Reset</button>
+                            <button type="button" onclick="cancelResetSample()" class="px-3 py-1.5 rounded-lg bg-white border border-slate-300 text-slate-800 text-xs font-semibold focus:outline-none focus-visible:ring-4 focus-visible:ring-indigo-500">Cancel</button>
+                        </div>
+                    </div>
+
+                    <div id="question-list-container" class="space-y-2.5 max-h-80 overflow-y-auto pr-1">
+                        <!-- Question rows injected via JS -->
+                    </div>
+                </div>
+
+                <!-- TAB 2: BULK IMPORT -->
+                <div id="modal-tab-bulk" role="tabpanel" aria-labelledby="tab-btn-bulk" class="hidden space-y-4">
+                    <div class="bg-indigo-50 border border-indigo-200 rounded-2xl p-4 text-sm text-indigo-950">
+                        <div class="font-bold mb-1 flex items-center gap-2">
+                            <i class="fa-solid fa-wand-magic-sparkles text-indigo-700" aria-hidden="true"></i>
+                            <span>Smart Bulk Importer (Single & Multi-Select Supported)</span>
+                        </div>
+                        <p class="text-indigo-900 text-xs sm:text-sm leading-relaxed">
+                            Paste questions separated by <code class="bg-white px-1.5 py-0.5 rounded font-mono text-xs border border-indigo-300">---</code> OR paste a JSON array. Supports Options A–G and comma-separated multi-select answers (e.g., <code class="bg-white px-1.5 py-0.5 rounded font-mono text-xs border border-indigo-300">Answer: B, C</code>).
+                        </p>
+                    </div>
+
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div class="flex flex-wrap items-center gap-2">
+                            <button type="button" onclick="insertBulkTemplate()" class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold transition focus:outline-none focus-visible:ring-4 focus-visible:ring-indigo-500">
+                                <i class="fa-solid fa-paste mr-1" aria-hidden="true"></i>Load Format Template
+                            </button>
+                            <label class="px-3 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-semibold transition cursor-pointer focus-within:ring-4 focus-within:ring-indigo-500">
+                                <i class="fa-solid fa-upload mr-1" aria-hidden="true"></i>Upload .JSON / .TXT File
+                                <input type="file" accept=".json,.txt" onchange="handleFileUpload(event)" class="sr-only">
+                            </label>
+                        </div>
+                        <fieldset class="flex items-center gap-3 text-xs">
+                            <legend class="sr-only">Import Mode</legend>
+                            <label class="inline-flex items-center gap-1.5 cursor-pointer text-slate-700 font-medium">
+                                <input type="radio" name="importMode" value="append" checked class="text-indigo-600 focus:ring-indigo-500">
+                                <span>Append to existing</span>
+                            </label>
+                            <label class="inline-flex items-center gap-1.5 cursor-pointer text-slate-700 font-medium">
+                                <input type="radio" name="importMode" value="replace" class="text-indigo-600 focus:ring-indigo-500">
+                                <span>Replace all</span>
+                            </label>
+                        </fieldset>
+                    </div>
+
+                    <div>
+                        <label for="bulk-input-area" class="sr-only">Paste formatted questions or JSON array</label>
+                        <textarea id="bulk-input-area" rows="9" placeholder="Paste your formatted questions or JSON array here..." class="w-full rounded-2xl border border-slate-300 p-4 text-sm font-mono focus:outline-none focus-visible:ring-4 focus-visible:ring-indigo-500 bg-slate-50"></textarea>
+                    </div>
+
+                    <div class="flex justify-end">
+                        <button type="button" onclick="processBulkImport()" class="px-6 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-sm shadow-sm transition flex items-center gap-2 focus:outline-none focus-visible:ring-4 focus-visible:ring-indigo-500">
+                            <i class="fa-solid fa-file-circle-plus" aria-hidden="true"></i>
+                            <span>Import Questions</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- TAB 3: ADD SINGLE QUESTION -->
+                <div id="modal-tab-single" role="tabpanel" aria-labelledby="tab-btn-single" class="hidden space-y-4">
+                    <div>
+                        <label for="single-q-text" class="block text-xs font-bold uppercase text-slate-700 mb-1">Question Prompt *</label>
+                        <textarea id="single-q-text" rows="2" placeholder="Enter your question here..." class="w-full rounded-xl border border-slate-300 p-3 text-sm focus:outline-none focus-visible:ring-4 focus-visible:ring-indigo-500"></textarea>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                        <div>
+                            <label for="single-opt-a" class="block text-xs font-bold uppercase text-slate-700 mb-1">Option A *</label>
+                            <input id="single-opt-a" type="text" placeholder="Choice A" class="w-full rounded-xl border border-slate-300 p-2.5 text-sm focus:outline-none focus-visible:ring-4 focus-visible:ring-indigo-500">
+                        </div>
+                        <div>
+                            <label for="single-opt-b" class="block text-xs font-bold uppercase text-slate-700 mb-1">Option B *</label>
+                            <input id="single-opt-b" type="text" placeholder="Choice B" class="w-full rounded-xl border border-slate-300 p-2.5 text-sm focus:outline-none focus-visible:ring-4 focus-visible:ring-indigo-500">
+                        </div>
+                        <div>
+                            <label for="single-opt-c" class="block text-xs font-bold uppercase text-slate-700 mb-1">Option C</label>
+                            <input id="single-opt-c" type="text" placeholder="Choice C" class="w-full rounded-xl border border-slate-300 p-2.5 text-sm focus:outline-none focus-visible:ring-4 focus-visible:ring-indigo-500">
+                        </div>
+                        <div>
+                            <label for="single-opt-d" class="block text-xs font-bold uppercase text-slate-700 mb-1">Option D</label>
+                            <input id="single-opt-d" type="text" placeholder="Choice D" class="w-full rounded-xl border border-slate-300 p-2.5 text-sm focus:outline-none focus-visible:ring-4 focus-visible:ring-indigo-500">
+                        </div>
+                        <div>
+                            <label for="single-opt-e" class="block text-xs font-bold uppercase text-slate-700 mb-1">Option E (Optional)</label>
+                            <input id="single-opt-e" type="text" placeholder="Choice E" class="w-full rounded-xl border border-slate-300 p-2.5 text-sm focus:outline-none focus-visible:ring-4 focus-visible:ring-indigo-500">
+                        </div>
+                        <div>
+                            <label for="single-opt-f" class="block text-xs font-bold uppercase text-slate-700 mb-1">Option F (Optional)</label>
+                            <input id="single-opt-f" type="text" placeholder="Choice F" class="w-full rounded-xl border border-slate-300 p-2.5 text-sm focus:outline-none focus-visible:ring-4 focus-visible:ring-indigo-500">
+                        </div>
+                        <div class="sm:col-span-2">
+                            <label for="single-opt-g" class="block text-xs font-bold uppercase text-slate-700 mb-1">Option G (Optional)</label>
+                            <input id="single-opt-g" type="text" placeholder="Choice G" class="w-full rounded-xl border border-slate-300 p-2.5 text-sm focus:outline-none focus-visible:ring-4 focus-visible:ring-indigo-500">
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label for="single-correct" class="block text-xs font-bold uppercase text-slate-700 mb-1">Correct Answer(s) * (e.g. A or B, C)</label>
+                            <input id="single-correct" type="text" placeholder="A or B, C" class="w-full rounded-xl border border-slate-300 p-2.5 text-sm font-bold uppercase bg-white focus:outline-none focus-visible:ring-4 focus-visible:ring-indigo-500">
+                        </div>
+                    </div>
+
+                    <div>
+                        <label for="single-explanation" class="block text-xs font-bold uppercase text-slate-700 mb-1">Detailed Explanation (Supports multiple paragraphs)</label>
+                        <textarea id="single-explanation" rows="4" placeholder="Explain why the correct answer(s) are right and why the other options are incorrect..." class="w-full rounded-xl border border-slate-300 p-3 text-sm focus:outline-none focus-visible:ring-4 focus-visible:ring-indigo-500"></textarea>
+                    </div>
+
+                    <div class="flex justify-end">
+                        <button type="button" onclick="addSingleQuestion()" class="px-6 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-sm shadow-sm transition flex items-center gap-2 focus:outline-none focus-visible:ring-4 focus-visible:ring-emerald-500">
+                            <i class="fa-solid fa-plus" aria-hidden="true"></i>
+                            <span>Add Question to Bank</span>
+                        </button>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- Modal Footer -->
+            <div class="px-6 py-3.5 border-t border-slate-200 bg-slate-50 flex justify-between items-center">
+                <span class="text-xs text-slate-600">Tip: Press Escape anytime to close this dialog.</span>
+                <button type="button" onclick="closeManageModal()" class="px-5 py-2 rounded-xl bg-slate-800 hover:bg-slate-900 text-white text-sm font-semibold transition focus:outline-none focus-visible:ring-4 focus-visible:ring-indigo-500">
+                    Done
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // ==========================================
+        // 1. ALL 50 COMPTIA CORE 1 MODULE 3 QUESTIONS
+        // ==========================================
+        const DEFAULT_QUESTIONS = [
+            {
+                id: 'comptia-m3-q01',
+                question: "You have a motherboard that uses a 24-pin ATX connector.\nWhich types of power supply could you use with this motherboard? (Select two.)",
+                options: {
+                    A: "A power supply with a 20-pin ATX connector only",
+                    B: "A power supply with a 20-pin ATX and a +4-pin connector",
+                    C: "A power supply with a 24-pin ATX connector only",
+                    D: "A power supply with a 20-pin ATX and a Molex connector",
+                    E: "A power supply with a 20-pin ATX and a 6-pin connector"
+                },
+                correct: ["B", "C"],
+                explanation: `In this case, the motherboard needs either a 24-pin ATX connector or a 20-pin ATX and a +4-pin connector.
+
+When selecting a power supply, make sure it includes the necessary connectors for your motherboard. Some motherboards and processors require an extra 4-pin and/or 8-pin connector in addition to the main 20- or 24-pin power connector.
+
+A Molex connector is used by legacy components (such as IDE hard drives and PATA optical drives), case fans, and other accessory devices.
+
+A 6-pin connector is used for video cards.`
+            },
+            {
+                id: 'comptia-m3-q02',
+                question: "You have a desktop computer that provides a 250-watt power supply. You recently added a four-disk RAID 10 array to the system, and now it spontaneously shuts down.\nWhich of the following would MOST likely solve this issue?",
+                options: {
+                    A: "Upgrade to a power supply that provides more watts.",
+                    B: "Upgrade to a power supply that provides more volts.",
+                    C: "Use the switch on the power supply to switch from 115 VAC to 230 VAC.",
+                    D: "Upgrade to smaller capacity hard drives."
+                },
+                correct: ["A"],
+                explanation: `The number of devices a power supply can support is directly related to the number of watts the power supply provides. In this situation, the new RAID array, along with all of the other components in the system, is drawing more watts than the power supply can provide. A watt is a rating for the amount of work that the power supply can perform.
+
+Volts measure electrical pressure and are not directly related to the number of supportable devices. The voltage is dependent on the wall socket's voltage. The voltage switch on the power supply should match the voltage at the wall outlet. 115 is used in the United States, while 230 is typically used in Europe.`
+            },
+            {
+                id: 'comptia-m3-q03',
+                question: "You are testing the power supply in a PC system by measuring the voltage on the 12 V rail using a multimeter. The voltage is registering as +10.1 volts.\nWhat should you do?",
+                options: {
+                    A: "Nothing. The power supply is working normally.",
+                    B: "Replace the power supply.",
+                    C: "Switch the voltage selector on the back from 220 VAC to 110 VAC.",
+                    D: "Disconnect all devices drawing power from the power supply before testing it."
+                },
+                correct: ["B"],
+                explanation: `Voltage levels should be within +/- 5% of normal. In this case, the 12 V rail on the power supply should be between 11.4 and 12.6 volts. Because the voltage registers as +10.1 volts, the power supply is bad or failing and should be replaced.
+
+Switching the voltage selector on the back from 220 VAC to 110 VAC will not resolve the voltage output.
+
+Disconnecting all devices drawing power before testing would make the testing invalid. You need to test the load with the devices attached.`
+            },
+            {
+                id: 'comptia-m3-q04',
+                question: "Which of the following voltages are provided by an ATX power supply? (Select three.)",
+                options: {
+                    A: "3.3",
+                    B: "5",
+                    C: "7",
+                    D: "9",
+                    E: "15",
+                    F: "24",
+                    G: "12"
+                },
+                correct: ["A", "B", "G"],
+                explanation: `An ATX power supply provides 3.3, 5, and 12-volt DC power sources, but not 7, 9, 15, or 24 volts.`
+            },
+            {
+                id: 'comptia-m3-q05',
+                question: "Which of the following motherboard power connectors typically connect directly to the motherboard? (Select two.)",
+                options: {
+                    A: "4-pin CPU power",
+                    B: "24-pin motherboard power",
+                    C: "Power on/off switch",
+                    D: "6-pin PCIe power",
+                    E: "SATA power"
+                },
+                correct: ["A", "B"],
+                explanation: `The 4-pin CPU and 24-pin motherboard power connectors reside on the power supply that connects directly to the motherboard.
+
+The power switch cable is connected to the system case and is connected to the motherboard.
+
+PCIe power connectors (6-pin) connect to video cards.
+
+SATA power cables connect to SATA devices.`
+            },
+            {
+                id: 'comptia-m3-q06',
+                question: "What is the primary purpose of a 20+4-pin P1 adapter cable on an ATX power supply unit (PSU)?",
+                options: {
+                    A: "To increase the voltage output of the PSU",
+                    B: "To provide compatibility with both 20-pin and 24-pin motherboards",
+                    C: "To connect additional peripherals to the PSU",
+                    D: "To allow the PSU to operate at higher wattage"
+                },
+                correct: ["B"],
+                explanation: `The 20+4-pin P1 adapter cable allows compatibility with both 20-pin and 24-pin motherboard connectors, making the PSU adaptable for older and newer motherboard designs. This adapter does not increase voltage output or wattage capability, nor is it designed for connecting peripherals.`
+            },
+            {
+                id: 'comptia-m3-q07',
+                question: "Which component is responsible for transferring heat from the CPU to the liquid in a liquid cooling system?",
+                options: {
+                    A: "Water block",
+                    B: "Heat sink",
+                    C: "Pump",
+                    D: "Radiator"
+                },
+                correct: ["A"],
+                explanation: `The water block is a crucial component of a liquid cooling system. It is attached directly to the CPU and transfers heat from the processor to the coolant (liquid) that circulates through the system. The liquid is then cooled down by passing through the radiator before it is recirculated.`
+            },
+            {
+                id: 'comptia-m3-q08',
+                question: "A hardware technician installed a new power supply unit (PSU) in a workstation and removed unnecessary power connector cables. What type of PSU did the technician install?",
+                options: {
+                    A: "ATX12V",
+                    B: "ATX",
+                    C: "Redundant",
+                    D: "Modular"
+                },
+                correct: ["D"],
+                explanation: `Modular PSU incorporates connectors on the PSU and component ends of the power cables. ATX12V, ATC, and Redundant PSU do not explicitly include an option to remove unnecessary connectors.`
+            },
+            {
+                id: 'comptia-m3-q09',
+                question: "Which of the following will ensure optimal system cooling? (Select three.)",
+                options: {
+                    A: "Bundle cables together and secure unused cables to the case.",
+                    B: "Remove unused expansion slot covers to increase airflow.",
+                    C: "Leave space between the case and any walls or obstructions.",
+                    D: "Keep the ambient temperature below 80 degrees F.",
+                    E: "Stack hard drives next to each other.",
+                    F: "Remove the side panel on the case."
+                },
+                correct: ["A", "C", "D"],
+                explanation: `Consider the following recommendations to ensure optimal system cooling:
+Keep the case free of dust and debris. Excess dust can restrict airflow and prevent proper heat transfer.
+Reduce the number of airflow obstructions.
+Employ proper cable management (bundle cables together and secure unused cables to the case).
+Space out multiple hard disk drives instead of stacking them next to each other.
+Maintain appropriate ambient temperatures. Optimal ambient temperatures are between 60 and 80 degrees Fahrenheit.
+Ensure proper ventilation; leave space between the computer and any walls or desks.
+Preserve negative pressure inside the case by keeping all covers and shields installed (unused expansion cards, I/O shield, front drive bays).`
+            },
+            {
+                id: 'comptia-m3-q10',
+                question: "Which of the following thermal solutions might you find on memory modules?",
+                options: {
+                    A: "Passive heat sink",
+                    B: "Active heat sink",
+                    C: "Surface area dissipation",
+                    D: "Liquid cooling"
+                },
+                correct: ["A"],
+                explanation: `Memory modules use passive heat sinks (also called heat spreaders). They do not have a fan because they rely on increased surface area and passive air movement to cool them.
+
+Active heat sinks are used by components that generate more heat, such as CPUs, high-end video cards, and some motherboard chipsets with integrated graphics.
+
+Surface area dissipation is a generic term for cooling used by both active and passive cooling systems.
+
+Liquid cooling systems are used when air cooling is not sufficient. Liquid-based cooling systems are composed of tubes, cooling plates, a reservoir, and a radiator, primarily used for high-end gaming computers and high-performance systems.`
+            },
+            {
+                id: 'comptia-m3-q11',
+                question: "A hardware technician is ordering power supply units (PSUs) for the organization's desktop computers. Most PSUs designed for use with desktop PCs are based on which form factor?",
+                options: {
+                    A: "Mini-ITX",
+                    B: "PCIe",
+                    C: "SFF",
+                    D: "ATX"
+                },
+                correct: ["D"],
+                explanation: `The ATX form factor is the most common standard used for PSU designs. Mini-ITX is a less common, small-footprint motherboard design. PCIe is a connectivity standard for expansion cards. Small Form Factor (SFF) is a standardized small case design standard.`
+            },
+            {
+                id: 'comptia-m3-q12',
+                question: "You need to replace the power supply in your home desktop computer.\nWhich of the following specifications are the MOST likely to affect your power supply choice? (Select three.)",
+                options: {
+                    A: "Input voltage selections",
+                    B: "Output voltage selections",
+                    C: "Type and number of connectors",
+                    D: "Form factor",
+                    E: "Output wattage",
+                    F: "An on/off power switch",
+                    G: "A fan that cools the unit"
+                },
+                correct: ["C", "D", "E"],
+                explanation: `When choosing a power supply:
+Select the power supply form factor that matches the motherboard and case form factor (ATX, Micro-ATX, Mini-ITX, etc.).
+Make sure that the power supply has the correct type and number of power connectors for all of your devices.
+Select a power supply with sufficient watts to power all devices. The higher the wattage, the more internal and external devices can be supported.
+
+Nearly all power supplies can accept between 100 and 240 volts of AC input power. Use the switch on the back to specify the input power that is appropriate for the voltage used in your country.
+
+All power supplies output +/-5 and +/-12 volts of DC output power.
+
+In addition, most power supplies provide an on/off switch, and all power supplies provide some type of cooling (such as a fan).`
+            },
+            {
+                id: 'comptia-m3-q13',
+                question: "You have a desktop computer that you want to upgrade. You add several internal and external components. You realize that you need to ensure that your power supply can support these new components.\nWhich of the following power supply ratings BEST describes the rating you would use to determine this?",
+                options: {
+                    A: "Watt rating",
+                    B: "AC voltage rating",
+                    C: "DC voltage rating",
+                    D: "Resistance rating"
+                },
+                correct: ["A"],
+                explanation: `The number of devices a power supply can support is directly related to the number of watts that the power supply is rated for. A power supply's watt rating determines its maximum power output.
+
+AC and DC voltage are a measure of electrical pressure and are not directly related to the number of supportable devices. The voltage is dependent on the voltage of the wall outlet, and the voltage switch on the power supply should match the outlet's voltage. 115 is used in the United States, while 230 is typically used in Europe.
+
+Resistance is a measure of how much an electrical device reduces the electrical current flowing through it.`
+            },
+            {
+                id: 'comptia-m3-q14',
+                question: "Your company relocated you from the United States to their United Kingdom office in London. You brought your personal computer with you, and you are in the process of setting it up. Your computer was previously configured to receive 115 VAC, but the electricity in London uses 230 VAC.\nWhich of the following would allow your computer to run on 230 VAC?",
+                options: {
+                    A: "Inspect the power supply unit for a manual voltage switch and move it to 230 VAC. Otherwise, no action is necessary.",
+                    B: "Purchase a new power supply that is compatible with 230 VAC.",
+                    C: "Purchase a voltage converter and plug your computer into the converter box.",
+                    D: "Edit the BIOS and modify the voltage input setting."
+                },
+                correct: ["A"],
+                explanation: `Most power supplies have the capacity to receive either 115 or 230 volts of power just by toggling a switch on the power supply case. However, modern power supplies generally support automatic voltage switching with no action required. You can use this switch when using the power supply in other countries. The 115-volt setting is used in the United States. 230 volts is used in Europe.
+
+Because most power supplies support both 115 VAC and 230 VAC, you probably don't need to purchase an external voltage converter.
+
+BIOS does not provide a voltage input setting to switch from 115 VAC to 230 VAC.`
+            },
+            {
+                id: 'comptia-m3-q15',
+                question: "An employee submits a support ticket stating that their computer will not turn on.\nWhich of the following troubleshooting steps should you take first? (Select two.)",
+                options: {
+                    A: "Make sure that the power cord is plugged into the wall.",
+                    B: "Open the computer and replace the power supply.",
+                    C: "Make sure that the keyboard and mouse are plugged in.",
+                    D: "Make sure that the surge protector is turned on.",
+                    E: "Use a multimeter to test the power supply."
+                },
+                correct: ["A", "D"],
+                explanation: `When troubleshooting the power supply, always check the following before opening up the computer:
+Make sure that the power cord is plugged into the wall.
+Verify that any surge protectors are plugged in and in the On position.
+Make sure that the power supply's switch is in the On position.
+
+Only after you identify that the power supply is the problem should you replace it.
+
+The keyboard and mouse being unplugged will not prevent the computer from powering on.
+
+Test the power supply using a multimeter only after ruling out the obvious potential issues.`
+            },
+            {
+                id: 'comptia-m3-q16',
+                question: "Which Blu-ray standard defines rewritable discs?",
+                options: {
+                    A: "BD-ROM",
+                    B: "BD-R",
+                    C: "BD-RE",
+                    D: "BD-R/RW"
+                },
+                correct: ["C"],
+                explanation: `BD-RE is the Blu-ray standard that defines rewritable discs.
+
+BD-ROM is the read-only standard, and BD-R is the recordable standard.
+
+R/RW is used to designate rewritable CD and DVD discs, not Blu-ray discs.`
+            },
+            {
+                id: 'comptia-m3-q17',
+                question: "You want to create a software RAID 1 array on your Windows 11 workstation using Disk 1 and Disk 2.\nWhat do you need to do with Disk 1 and Disk 2 before configuring them for a RAID 1 array?",
+                options: {
+                    A: "Convert the disks from basic to dynamic.",
+                    B: "Convert the disks from dynamic to basic.",
+                    C: "Verify that both disks are the same size.",
+                    D: "Format both disks with the same file system."
+                },
+                correct: ["A"],
+                explanation: `You can only use dynamic disks to create a software RAID array in Windows. Therefore, you need to convert Disk 1 and Disk 2 (using the Disk Management tool) from basic disks to dynamic disks.
+
+With RAID 1, you write redundantly on both disks. If the disks are not the same size, the mirroring is limited to the size on the smaller disk. However, this does not impact preparing the disks for use in a RAID 1 array.
+
+While it's important to configure the disks with a file system, this step is part of configuring the RAID 1 software array. You do not need to do this before the configuration process.`
+            },
+            {
+                id: 'comptia-m3-q18',
+                question: "One of your customers wants you to build a personal server that he can use in his home. One of his concerns is making sure that he has at least one data backup stored on the server in the event that a disk fails. You have decided to back up his data using RAID.\nSince this server is for personal use only, the customer wants to keep costs down. Therefore, he would like to keep the number of drives to a minimum.\nWhich of the following RAID systems would BEST meet the customer's specifications?",
+                options: {
+                    A: "RAID 0",
+                    B: "RAID 1",
+                    C: "RAID 5",
+                    D: "RAID 10"
+                },
+                correct: ["B"],
+                explanation: `RAID 1 protects memory from a single disk failure and provides high-read performance. RAID 1 also only requires a minimum of two disks. RAID 5 would also protect data from a single disk failure but requires a minimum of three disks, and RAID 10 requires a minimum of four disks.`
+            },
+            {
+                id: 'comptia-m3-q19',
+                question: "You want to create a high-performance Windows laptop with both a 2-TB hard drive and a 1-TB SSD drive.\nWhich of the following are data storage recommendations for your high performance system? (Select two.)",
+                options: {
+                    A: "Store heavily used information on the hard drive.",
+                    B: "Store data that requires high performance on the SSD drive.",
+                    C: "Store heavily used information on the SSD drive.",
+                    D: "Store data that requires high performance on the hard drive.",
+                    E: "Automatically back up important data on the hard drive to the SSD drive."
+                },
+                correct: ["A", "B"],
+                explanation: `For your high-performance system, you should adhere to the following data storage recommendations:
+Store heavily used information on the standard hard disk drive.
+Store high-performance data on the SSD drive.
+
+As a final recommendation, you should automatically back up important data on the SSD drive to the hard drive.`
+            },
+            {
+                id: 'comptia-m3-q20',
+                question: "You are a sales representative for a large pharmaceutical company. You often want to share information from your laptop quickly with customers during onsite visits.\nWhich of the following storage media would BEST allow you to quickly and inexpensively share your files with the customers?",
+                options: {
+                    A: "Flash drive",
+                    B: "SSD drive",
+                    C: "HDD drive",
+                    D: "SDHC memory card"
+                },
+                correct: ["A"],
+                explanation: `A flash drive (sometimes called a thumb drive) uses flash memory to permanently store data on flash memory chips. You can plug a flash drive into the appropriate port (such as a USB port) on a PC and have it function as a standard hard drive. In this scenario, you would simply plug it externally into your laptop, copy the files, and then leave it with the customer to copy to their own device.
+
+While an SSD drive can act as an external drive, an SDD drive is much more expensive than a flash drive and would not be practical to leave with the customer.
+
+While you normally install an HDD drive on a PC, an HDD drive can be housed for external access as well. However, it would be a very expensive solution compared to simply leaving a flash drive with the customer.
+
+While an SDHC memory card might be a solution, it would only work if the customer had a PC with a memory card reader. The flash drive uses a USB connector, which is a much more universal method of connecting to a PC or other portable computing device.`
+            },
+            {
+                id: 'comptia-m3-q21',
+                question: "Which storage device uses aluminum platters for storing data?",
+                options: {
+                    A: "SD card",
+                    B: "Hard disk",
+                    C: "CD-ROM disc",
+                    D: "DVD disc",
+                    E: "DLT tape"
+                },
+                correct: ["B"],
+                explanation: `Hard disks use magnetic disks and platters.
+
+Optical drives, such as DVD or CD-ROM drives, use a reflective surface that is read by an optical reader.
+
+Flash devices, such as SD cards, store information using programmable non-volatile flash memory.
+
+DLT drives use magnetic tape.`
+            },
+            {
+                id: 'comptia-m3-q22',
+                question: "You are configuring a new system, and you want to use a RAID 0 array for the operating system using SATA disks and a special controller card that includes a RAID processor.\nWhich RAID method should you use?",
+                options: {
+                    A: "Hardware",
+                    B: "Software",
+                    C: "Operating system",
+                    D: "JBOD"
+                },
+                correct: ["A"],
+                explanation: `Hardware RAID uses a special controller card that includes a RAID processor. While it is the most expensive RAID method, it provides much better performance and is more reliable than other methods.
+
+Software RAID uses a driver and the system CPU for controlling RAID operations. While some RAID controller cards support RAID configuration, they do not have an onboard RAID processor and are classified as software RAID.
+
+Operating system RAID uses RAID features within the operating system. Like software RAID, the system CPU is used for RAID operations.
+
+JBOD (Just a Bunch of Disks) is a spanned volume.`
+            },
+            {
+                id: 'comptia-m3-q23',
+                question: "You are building a new computer that will contain two hard disks. To provide increased performance, you have decided to configure the drives using RAID technology.\nWhich of the following will BEST meet your needs?",
+                options: {
+                    A: "RAID 0",
+                    B: "RAID 1",
+                    C: "RAID 2",
+                    D: "RAID 5"
+                },
+                correct: ["A"],
+                explanation: `RAID 0 (striping) uses two or more disks and provides an increase in performance but not fault tolerance. RAID 1 (mirroring) uses two disks to provide fault tolerance but not an increase in performance. RAID 5 uses a minimum of three disks and provides both fault tolerance and an increase in performance.`
+            },
+            {
+                id: 'comptia-m3-q24',
+                question: "You have an existing computer running Windows 11. You want to configure a RAID 1 array in the computer. You install two new SATA drives and then use the RAID controller integrated in the motherboard to define a RAID 1 array using both drives.\nWhen you boot the computer, Windows does not show the logical RAID drive. What should you do?",
+                options: {
+                    A: "Install the driver for the RAID controller.",
+                    B: "In the BIOS, change the SATA disk mode to RAID.",
+                    C: "In the BIOS, change the SATA disk mode to AHCI.",
+                    D: "Set the jumpers on the drives to use SATA I mode."
+                },
+                correct: ["A"],
+                explanation: `You must install the RAID driver so that Windows recognizes arrays created by the motherboard RAID utility. Without the driver, Windows will not be able to see the logical drive defined by the array.
+
+When you define the array, you configure the BIOS to use RAID as the SATA type. If you had not completed this step, you would not be able to run the RAID configuration utility.
+
+You use AHCI to configure SATA drives to support hot swapping.
+
+Setting the jumpers is designed to help older drives work smoothly with newer equipment by limiting the data transfer rate. There are no jumpers on newer hard drives (manufactured after 2002).`
+            },
+            {
+                id: 'comptia-m3-q25',
+                question: "What is an advantage of RAID 5 over RAID 1?",
+                options: {
+                    A: "RAID 5 provides redundancy; RAID 1 does not.",
+                    B: "RAID 5 improves performance over RAID 1.",
+                    C: "RAID 5 continues to operate with a failure in two disks. RAID 1 can only operate with a failure of one disk.",
+                    D: "RAID 5 provides redundancy for the disk controller."
+                },
+                correct: ["B"],
+                explanation: `RAID 5 provides both fault tolerance and improved performance. RAID 1 (utilizing mirroring) provides only fault tolerance with no performance benefit. Both RAID 5 and RAID 1 can only sustain a loss of one disk in the set. Use multiple disk controllers to provide redundancy for the disk controller.`
+            },
+            {
+                id: 'comptia-m3-q26',
+                question: "You have configured Disk 3 and Disk 4 on your Windows 11 workstation as a RAID 1 array with the NTFS file system, and you have assigned F as the drive letter for the array. Each disk has an individual storage capacity of 1 TB.\nHowever, when you check the available storage size of F, you notice that it only lists 1 TB (instead of 2 TB) of available disk storage space. What should you do to resolve the issue?",
+                options: {
+                    A: "Nothing. The RAID array is working as designed.",
+                    B: "Make sure both disks are set to dynamic instead of basic.",
+                    C: "You need to change to a RAID 5 array.",
+                    D: "Change the volume to a spanned volume."
+                },
+                correct: ["A"],
+                explanation: `You do not need to do anything. A RAID 1 array provides mirroring, which means that the same data is available on both disks. This means that the total size of the volume is equal to just the size of one of the disks in the array. In this case, the total volume size is still 1 TB, even though each disk is capable of storing 1 TB.
+
+You change the format of the disks from basic to dynamic before creating the RAID array.
+
+A RAID 5 array requires three disks, not two. In addition, you can't create a RAID 5 array on a Windows workstation. You can only do this on server versions of Windows.
+
+While a spanned volume spans across multiple hard disk drives (much like a RAID volume), it is not a RAID method. A spanned volume simply glues two disks together to create a volume without any redundancy or performance improvement.`
+            },
+            {
+                id: 'comptia-m3-q27',
+                question: "What distinguishes SD Express cards from earlier versions of SD cards?",
+                options: {
+                    A: "They offer much higher speeds",
+                    B: "They are only compatible with devices using USB interfaces",
+                    C: "They have a maximum capacity of 32 GB",
+                    D: "They are only available in the original SD format with speeds up to 25 MBps"
+                },
+                correct: ["A"],
+                explanation: `SD Express cards stand out because they use PCIe and NVMe interfaces, allowing for significantly higher speeds of up to 985 MBps compared to earlier versions. They are not limited to USB interfaces or small capacities; instead, they offer improved performance and capacity options. The original SD format only supported speeds up to 25 MBps, which is much slower than SD Express.`
+            },
+            {
+                id: 'comptia-m3-q28',
+                question: "You are in the process of purchasing several new Windows-based computers to replace broken or outdated computers. You have heard that solid-state drives (SSDs) can significantly increase systems' overall performance.\nWhich of the following BEST describe the features of solid-state drives (SSDs) compared to hard disk drives (HDDs)? (Select two.)",
+                options: {
+                    A: "SSD spindles move at a faster rate than those of an HDD.",
+                    B: "An SSD uses flash technology to store data.",
+                    C: "An SSD cheaply stores a large amount of data.",
+                    D: "An SSD can be adversely affected by magnetism.",
+                    E: "An SSD opens files faster than an HDD."
+                },
+                correct: ["B", "E"],
+                explanation: `A solid-state drive is a flash device with a storage capacity similar to that of a small hard drive. Solid-state drives are used as replacements for hard disk drives and store operating systems, application, and data files.
+
+Solid-state drives have several advantages. They:
+Are faster than hard drives.
+Have no moving parts.
+Have lower power consumption than hard drives (which is good for laptops).
+Are less susceptible to physical damage and are immune to magnetic field damage.
+Are smaller and lighter than hard drives.
+
+The main disadvantage to solid-state drives is cost. They are several times more expensive than comparable hard drives. However, their advantages make them a good choice in many situations, especially for portable devices.`
+            },
+            {
+                id: 'comptia-m3-q29',
+                question: "Which of the following drive configurations uses striping with parity for fault tolerance?",
+                options: {
+                    A: "RAID 1",
+                    B: "RAID 0",
+                    C: "RAID 10",
+                    D: "RAID 5"
+                },
+                correct: ["D"],
+                explanation: `RAID 5 uses disk striping, but provides fault tolerance for a single disk failure. Disk striping breaks data into units and stores the units across a series of disks by reading and writing to all disks simultaneously.
+
+RAID 0 uses disk striping and offers no fault tolerance. A failure of one disk in the set means that all data is lost.
+
+RAID 1 provides fault tolerance, but does not use striping.
+
+A RAID 10 array nests a mirrored array within a striped array.`
+            },
+            {
+                id: 'comptia-m3-q30',
+                question: "You work for a small company as the human resources specialist. Since the company is fairly small, you are maintaining all of the employee information on your desktop computer, which is running Windows 11. This computer has two high-capacity hard disks. You want to ensure that this information is protected from a hard disk failure, so you want to set up a Windows software RAID system.\nWhich of the following would be your BEST solution?",
+                options: {
+                    A: "Use spanned volumes.",
+                    B: "Use striped volumes.",
+                    C: "Use mirrored volumes.",
+                    D: "Use RAID 5 volumes."
+                },
+                correct: ["C"],
+                explanation: `A Windows software RAID system can be configured on Windows 11 using the Windows Disk Management tool. Of the available options from within Disk Management, you would need to configure a mirrored volume to protect your data from a disk failure. Disk mirroring requires two available drives with sufficient storage. Once configured, the data written to a mirrored volume is duplicated to both drives. This duplication, or mirroring, means that if one of the mirrored drives fails, all of the data can still be retrieved from the remaining good drive.
+
+A spanned volume is a dynamic volume consisting of disk space on more than one physical disk. This method does not duplicate the data. If a spanned volume drive fails, the data is lost.
+
+A striped volume uses the free space on more than one physical hard disk to create a bigger volume (similar to a spanned volume). However, a striped volume writes across all volumes in the stripe in small blocks, distributing the load across the disks in the volume. In other words, when a single file is written, some of the file will be on one disk, and the rest of the file will be on another. This makes writing files faster. It does not, however, protect the data in the event of a disk failure.
+
+RAID 5 requires more than two disks.`
+            },
+            {
+                id: 'comptia-m3-q31',
+                question: "How is the peak transfer rate for DDR-200 (PC1600) calculated?",
+                options: {
+                    A: "By multiplying the clock speed by the system memory capacity",
+                    B: "By using the clock speed of the memory bus only",
+                    C: "By halving the data rate to account for transfer delays",
+                    D: "By multiplying the data rate (200 MT/s) by 8 bytes per transfer"
+                },
+                correct: ["D"],
+                explanation: `The peak transfer rate for DDR-200 (PC1600) is calculated by multiplying the data rate, which is 200 MT/s, by 8 bytes per transfer, resulting in 1600 MBps. This approach uses the data rate and transfer size rather than just clock speed, system memory capacity, or adjusting for delays.`
+            },
+            {
+                id: 'comptia-m3-q32',
+                question: "What is the primary way that DDR2, DDR3, DDR4, and DDR5 memory improve performance over earlier DDR versions?",
+                options: {
+                    A: "By increasing the memory clock speed",
+                    B: "By using smaller memory modules to improve heat dissipation",
+                    C: "By multiplying the bus speed to allow higher bandwidth",
+                    D: "By reducing the number of memory cells required for data storage"
+                },
+                correct: ["C"],
+                explanation: `DDR2 and subsequent DDR generations improve performance by multiplying the bus speed, which enhances bandwidth without increasing memory device speed to the point of overheating or instability. Simply increasing the memory clock speed or reducing module size alone would not achieve the same scalable performance improvements. Reducing memory cells would decrease capacity, not enhance performance.`
+            },
+            {
+                id: 'comptia-m3-q33',
+                question: "What might be necessary to enable dual-channel mode on a dual-channel motherboard?",
+                options: {
+                    A: "Installing modules with higher timings and latency to increase stability",
+                    B: "Using mismatched memory modules to force dual-channel compatibility",
+                    C: "Replacing the motherboard's memory slots with single-channel slots",
+                    D: "Activating dual-channel mode within the PC's firmware"
+                },
+                correct: ["D"],
+                explanation: `Enabling dual-channel mode may require activation in the system setup program within the PC's firmware. Simply replacing memory slots or using mismatched modules would not enable dual-channel and could reduce performance. Modules with higher timings do not inherently improve stability and may impact performance negatively.`
+            },
+            {
+                id: 'comptia-m3-q34',
+                question: "Which of the following are true when working with dual-, triple-, and quad-channel memory module sets? (Select two.)",
+                options: {
+                    A: "You must install modules in matching sets (capacity and speed).",
+                    B: "You should use the same capacity modules for a set.",
+                    C: "You need to install memory modules next to each other in a set.",
+                    D: "You can mix modules with different capacities within a set.",
+                    E: "You can assign memory slots to memory modules in BIOS/UEFI."
+                },
+                correct: ["A", "B"],
+                explanation: `The memory modules within a set must be exactly the same in capacity and speed configuration, preferably from the same manufacturer and the same model.
+
+You need to install memory modules in the slots specified in the motherboard documentation. Normally, the modules in a set are spaced one slot apart (such as slots 1 and 3).
+
+While you can configure some memory parameters in BIOS/UEFI, you cannot re-assign memory slots to memory modules in BIOS/UEFI.`
+            },
+            {
+                id: 'comptia-m3-q35',
+                question: "You are trying to push a memory module into a memory slot, but it is not seating properly.\nWhat is the MOST likely issue?",
+                options: {
+                    A: "You are trying to install the memory module backward in the memory slot.",
+                    B: "You are trying to install a single-sided memory module in a double-sided slot.",
+                    C: "You need to push down the slot tabs and move them back.",
+                    D: "You need to clear debris from the memory slot."
+                },
+                correct: ["A"],
+                explanation: `Most memory is keyed to prevent it from being installed backward or in incompatible slots. In this scenario, the most likely issue is that you are trying to install the memory module backward in the memory slot.
+
+There are no memory slots that are specific to single-sided or double-sided memory modules.
+
+An empty slot normally has the slot tabs pushed down and back.
+
+While there may be some debris in a memory slot, this is not likely the cause.`
+            },
+            {
+                id: 'comptia-m3-q36',
+                question: "Your server runs in quadruple-channel memory mode.\nHow many memory controllers are being used?",
+                options: {
+                    A: "Two",
+                    B: "Four",
+                    C: "One",
+                    D: "Eight"
+                },
+                correct: ["B"],
+                explanation: `Dual-channel systems use two memory controllers, while triple-channel systems use three memory controllers. Quadruple-channel (quad-channel) systems use four memory controllers. Each memory controller can communicate with one or more memory modules at the same time.`
+            },
+            {
+                id: 'comptia-m3-q37',
+                question: "What are the advantages of DDR4 over DDR3, assuming the same operating frequency? (Select two.)",
+                options: {
+                    A: "DDR4 doubles the data transfer rate of DDR3.",
+                    B: "DDR4 uses less power than DDR3.",
+                    C: "DDR4 accepts four consecutive 64-bit words per bus clock cycle.",
+                    D: "DDR4 includes a buffer between the data bus and the memory.",
+                    E: "DDR4 accepts sixteen consecutive 64-bit words per bus clock cycle."
+                },
+                correct: ["A", "B"],
+                explanation: `DDR4 doubles the data transfer rate of DDR3 and generally requires less voltage than DDR3 memory.
+
+DDR4 accepts eight consecutive 64-bit words per bus clock cycle, the same as found in DDR3.
+
+DDR3 and DDR4 memory include a buffer between the data bus and the memory.`
+            },
+            {
+                id: 'comptia-m3-q38',
+                question: "You have just received an order for various system components you placed several weeks ago. One of the components is labeled as SO-DIMM memory.\nWhich of the following was this memory MOST likely purchased for?",
+                options: {
+                    A: "Servers",
+                    B: "Desktop workstations",
+                    C: "Laptop computers",
+                    D: "Printers"
+                },
+                correct: ["C"],
+                explanation: `Small outline dual in-line memory modules (SO-DIMM) is a compact form factor of DIMM. It is typically used in smaller computers, such as laptops.
+
+Servers and desktop workstations normally use DIMM memory.
+
+Printers normally use SIMM memory.`
+            },
+            {
+                id: 'comptia-m3-q39',
+                question: "You notice your applications are loading and running slowly when you switch between them. You also notice that your hard disk drive light is constantly lit.\nWhich of the following is the BEST option to stop this problem from happening frequently on your system?",
+                options: {
+                    A: "Reboot the system at the first indication of the problem.",
+                    B: "Install more physical RAM.",
+                    C: "Install a larger CPU.",
+                    D: "Configure a larger paging file on the HHD."
+                },
+                correct: ["B"],
+                explanation: `The hard disk driver staying lit constantly, applications loading slowly, and applications running slowly are symptoms of disk thrashing. The recommended fix for disk thrashing is to install more physical RAM.
+
+Rebooting the system will not fix a disk thrashing problem.
+
+Installing a larger CPU will not fix a disk thrashing problem.
+
+Configuring a larger paging file on the HHD will improve the performance of the virtual memory but will not prevent disk thrashing. If you have inadequate physical RAM for what you are continuously using your system for, the kernel will constantly swap, which will cause disk thrashing. So installing more physical RAM would be the best choice.`
+            },
+            {
+                id: 'comptia-m3-q40',
+                question: "Which of the following is simulated memory that is created through a paging file on the hard drive?",
+                options: {
+                    A: "Disk thrashing",
+                    B: "RAM",
+                    C: "Virtual memory",
+                    D: "VMM"
+                },
+                correct: ["C"],
+                explanation: `Virtual memory is simulated memory that is created through a paging file on the hard drive.
+
+Disk thrashing is when the amount of physical memory is so low that data must constantly be moved from physical RAM to disk and back again.
+
+RAM stands for random access memory, which is a system's physical memory.
+
+VMM is the Virtual Memory Manager, which is the utility in charge of swapping data between physical memory and the hard disk.`
+            },
+            {
+                id: 'comptia-m3-q41',
+                question: "Which of the following central processing unit (CPU) architectures implement a system-on-chip (SoC) where all the controllers, including video, sound, networking, and storage, are part of the CPU?",
+                options: {
+                    A: "ARM",
+                    B: "x64",
+                    C: "x86",
+                    D: "IA-32"
+                },
+                correct: ["A"],
+                explanation: `ARM is considered a System on Chip (SoC) because it integrates a CPU along with other essential components, such as memory, input/output controllers, and sometimes GPUs, all on a single chip. This integration allows ARM-based SoCs to deliver efficient performance in compact, power-saving designs, commonly used in smartphones and embedded systems.`
+            },
+            {
+                id: 'comptia-m3-q42',
+                question: "What is a key advantage of ARM-based processors in mobile devices compared to x86/x64 processors?",
+                options: {
+                    A: "They offer higher performance-per-watt, improving battery life.",
+                    B: "They execute complex tasks more quickly due to the CISC architecture.",
+                    C: "They require fewer software modifications for compatibility.",
+                    D: "They integrate fewer components, reducing the motherboard size."
+                },
+                correct: ["A"],
+                explanation: `ARM processors offer higher performance-per-watt, which improves battery life and is ideal for mobile devices. ARM's power efficiency is a crucial factor in mobile applications, providing longer battery life and enabling fanless designs. The option stating that ARM uses CISC architecture is incorrect, as its efficiency comes from its RISC-based design. The option claiming that ARM requires fewer software modifications is inaccurate, as software must often be recompiled or emulated for compatibility. Additionally, the idea that ARM integrates fewer components is false because its SoC design combines multiple functionalities, reducing hardware size and complexity.`
+            },
+            {
+                id: 'comptia-m3-q43',
+                question: "You work at a computer repair store. You just upgraded the processor (CPU) in a customer's computer. The computer starts, but it locks up shortly after starting Windows.\nWhich of the following is MOST likely causing the computer to automatically shut down?",
+                options: {
+                    A: "The fan is not running.",
+                    B: "The CPU is not supported by the BIOS.",
+                    C: "The CPU is bad.",
+                    D: "The computer has a virus."
+                },
+                correct: ["A"],
+                explanation: `Today, most computers are designed to turn off automatically if inner components overheat. In this case, the fan is probably not running. You might have forgotten to connect the power connector for the fan to the motherboard.
+
+If the CPU were bad or not supported, the computer would most likely not boot to the operating system.
+
+Although a virus could cause this symptom, the computer was not shutting down before you ever worked on it. Since you did not need to connect to the internet to upgrade the CPU, a virus is an unlikely cause.`
+            },
+            {
+                id: 'comptia-m3-q44',
+                question: "You have been using the same computer for several years. To improve performance, you decide to upgrade the processor. You check the motherboard documentation and purchase the fastest processor that is supported by the motherboard. However, when you try to start the computer, it beeps regularly, and nothing is displayed on the screen.\nWhich of the following actions will MOST likely resolve this issue? (Select two.)",
+                options: {
+                    A: "Replace the CPU with a new one.",
+                    B: "Flash the UEFI firmware.",
+                    C: "Press F8 while booting the computer.",
+                    D: "Replace the motherboard.",
+                    E: "Reinstall the old processor in the motherboard."
+                },
+                correct: ["B", "E"],
+                explanation: `Flashing the BIOS or UEFI firmware is often required to upgrade system components, such as upgrading to a faster processor. If the motherboard documentation lists the processor as supported, but the processor is not correctly recognized, updating the BIOS or UEFI firmware to the latest version might fix the problem. Before you can do this, you must reinstall the old processor in the system to get the system back up and running again.
+
+Only replace the CPU if you have determined that the CPU is faulty.
+
+Pressing F8 while booting the system displays the advanced boot menu on older versions of Windows.
+
+Replacing the motherboard is probably not required because the motherboard was working correctly with the older CPU, and the documentation indicates that the new CPU is compatible.`
+            },
+            {
+                id: 'comptia-m3-q45',
+                question: "You have just installed a new CPU in your workstation along with a CPU heat sink and fan.\nWhich of the following should you do next as a best practice?",
+                options: {
+                    A: "Update the UEFI after installing the processor.",
+                    B: "Ensure that the CPU and motherboard socket type match.",
+                    C: "Verify that the motherboard supports the processor speed.",
+                    D: "Connect the fan's power supply."
+                },
+                correct: ["A"],
+                explanation: `As a best practice, you should update the UEFI/BIOS shortly after installing a processor (you must have a processor and memory installed to update the UEFI/BIOS).
+
+Ensuring that the CPU and motherboard socket type match is a step that you should complete before you install the CPU.
+
+Verifying that the motherboard supports the processor speed is another step that you should complete before you install the CPU.
+
+Connecting the fan's power supply is a step that you should complete as part of the fan installation.`
+            },
+            {
+                id: 'comptia-m3-q46',
+                question: "You are installing an Intel Core processor into a motherboard. Which socket type are you most likely using?",
+                options: {
+                    A: "Pin Grid Array (PGA)",
+                    B: "Land Grid Array (LGA)",
+                    C: "Ball Grid Array (BGA)",
+                    D: "Zero Insertion Force (ZIF)"
+                },
+                correct: ["B"],
+                explanation: `Intel processors typically use the Land Grid Array (LGA) socket design, where the pins are on the motherboard socket rather than the CPU. The CPU has flat contacts that connect to the pins, in contrast to AMD's more common use of PGA sockets.`
+            },
+            {
+                id: 'comptia-m3-q47',
+                question: "Which of the following refers to placing two or more processors in a single processor chip?",
+                options: {
+                    A: "Multi-core",
+                    B: "Multi-processor",
+                    C: "Multi-threading",
+                    D: "Hyper-threading"
+                },
+                correct: ["A"],
+                explanation: `A multi-core processor has multiple processor cores integrated into a single processor package.
+
+A multi-processor motherboard allows you to install two (or more) processors on the same motherboard.
+
+Multi-threading is an operating system feature that allows more than one process to work at the same time.
+
+Hyper-threading is a feature of some Intel processors that allows a single processor to run threads in parallel, as opposed to the older and slower technology of processing threads linearly.`
+            },
+            {
+                id: 'comptia-m3-q48',
+                question: "A software developer is creating an application that will run multiple parallel threads through the central processing unit (CPU) at the same time to reduce the amount of \"idle time\" the CPU spends waiting for new instructions to process. What type of process is the developer taking advantage of?",
+                options: {
+                    A: "Multithreading",
+                    B: "Multi-socket",
+                    C: "Multi-core",
+                    D: "Processor extensions"
+                },
+                correct: ["A"],
+                explanation: `Multithreading allows a CPU to work on multiple tasks concurrently, such as performing calculations while simultaneously waiting for data from a network request. This overlapping of tasks keeps the CPU busy and minimizes idle time, leading to more efficient program execution.`
+            },
+            {
+                id: 'comptia-m3-q49',
+                question: "What must be true for device drivers in a 64-bit operating system?",
+                options: {
+                    A: "They must be written specifically for 64-bit systems.",
+                    B: "They can be shared between 32-bit and 64-bit operating systems.",
+                    C: "They are automatically compatible with all modern hardware.",
+                    D: "They are no longer required for hardware devices."
+                },
+                correct: ["A"],
+                explanation: `Device drivers must be written specifically for 64-bit systems to function properly in a 64-bit operating system. The architecture of the operating system determines the compatibility requirements for device drivers, and a 64-bit OS requires drivers compiled for 64-bit. The concept that drivers can be shared between 32-bit and 64-bit systems is incorrect, as driver architecture must match the OS. The option about automatic compatibility with modern hardware is false, as drivers must still be tailored for specific hardware. Lastly, the option stating that drivers are no longer required is incorrect because they remain critical for hardware-software communication.`
+            },
+            {
+                id: 'comptia-m3-q50',
+                question: "How does the x64 architecture enhance virtualization and security?",
+                options: {
+                    A: "It includes hardware-based virtualization technologies and Data Execution Prevention (DEP).",
+                    B: "It improves performance with smaller instruction sets.",
+                    C: "It supports 32-bit virtual machines without performance penalties.",
+                    D: "It eliminates the need for software-based security measures."
+                },
+                correct: ["A"],
+                explanation: `The x64 architecture includes hardware-based virtualization technologies and Data Execution Prevention (DEP), which enhance performance and security. Hardware-based virtualization technologies, such as Intel VT-x and AMD-V, improve virtual machine efficiency, while DEP prevents code execution in non-executable memory regions, increasing system security. The option stating that x64 enhances performance with smaller instruction sets is incorrect, as its benefits derive from hardware-based features rather than reduced instruction size. Supporting 32-bit virtual machines is possible but does not eliminate performance penalties entirely. x64 does not eliminate the need for software-based security measures, as both hardware and software security features work together to protect systems.`
+            }
+        ];
+
+        // ==========================================
+        // 2. APPLICATION STATE & NORMALIZATION HELPERS
+        // ==========================================
+        const STORAGE_KEY = 'classpulse_comptia_m3_a11y_v1';
+        const OPTION_LETTERS = ['A', 'B', 'C', 'D', 'E', 'F', 'G'];
+        let questions = [];
+        let activeQuestions = [];
+        let currentIndex = 0;
+        let userAnswers = {}; // Map of questionId -> { selected: ['A'], checked: true, isCorrect: true }
+        let projectorMode = false;
+        let lastFocusedBeforeModal = null;
+        let speechTimer = null;
+
+        function normalizeCorrectArray(correctVal) {
+            if (Array.isArray(correctVal)) {
+                return [...new Set(correctVal.map(c => String(c).trim().toUpperCase().charAt(0)).filter(c => OPTION_LETTERS.includes(c)))].sort();
+            }
+            if (typeof correctVal === 'string') {
+                return [...new Set(correctVal.split(/[\s,;]+/).map(c => c.trim().toUpperCase().charAt(0)).filter(c => OPTION_LETTERS.includes(c)))].sort();
+            }
+            return [];
+        }
+
+        function normalizeQuestion(q) {
+            const normalizedCorrect = normalizeCorrectArray(q.correct);
+            return {
+                ...q,
+                correct: normalizedCorrect.length > 0 ? normalizedCorrect : ['A']
+            };
+        }
+
+        function normalizeAnswerState(rawState) {
+            if (!rawState) return { selected: [], checked: false, isCorrect: false };
+            const selArr = Array.isArray(rawState.selected)
+                ? [...rawState.selected]
+                : (rawState.selected ? [rawState.selected] : []);
+            return {
+                selected: selArr,
+                checked: Boolean(rawState.checked),
+                isCorrect: Boolean(rawState.isCorrect)
+            };
+        }
+
+        function isMultiSelectQuestion(q) {
+            return normalizeCorrectArray(q.correct).length > 1;
+        }
+
+        function getAvailableLetters(q) {
+            return OPTION_LETTERS.filter(letter => q && q.options && Boolean(q.options[letter]));
+        }
+
+        function formatOptionListNatural(letters) {
+            if (!letters || letters.length === 0) return '';
+            if (letters.length === 1) return `Option ${letters[0]}`;
+            if (letters.length === 2) return `Options ${letters[0]} and ${letters[1]}`;
+            const allButLast = letters.slice(0, -1).join(', ');
+            return `Options ${allButLast}, and ${letters[letters.length - 1]}`;
+        }
+
+        // ==========================================
+        // 3. DEDICATED SCREEN READER SPEECH QUEUE
+        // ==========================================
+        function announceToScreenReader(text, priority = 'assertive', delayMs = 60) {
+            if (!text) return;
+            const targetId = priority === 'polite' ? 'sr-polite' : 'sr-assertive';
+            const otherId = priority === 'polite' ? 'sr-assertive' : 'sr-polite';
+            const targetEl = document.getElementById(targetId);
+            const otherEl = document.getElementById(otherId);
+            if (!targetEl) return;
+
+            if (speechTimer) {
+                clearTimeout(speechTimer);
+            }
+
+            // Clear both live regions first so identical/similar messages still trigger fresh DOM mutations
+            targetEl.textContent = '';
+            if (otherEl) otherEl.textContent = '';
+
+            speechTimer = setTimeout(() => {
+                targetEl.textContent = text;
+            }, delayMs);
+        }
+
+        function announcePolite(message) {
+            announceToScreenReader(message, 'polite', 60);
+        }
+
+        function announceAssertive(message, delayMs = 60) {
+            announceToScreenReader(message, 'assertive', delayMs);
+        }
+
+        function buildFullQuestionSpeech(q, index, total, rawState) {
+            const state = normalizeAnswerState(rawState);
+            const correctArr = normalizeCorrectArray(q.correct);
+            const requiredCount = correctArr.length;
+            const isMulti = requiredCount > 1;
+            const cleanPrompt = q.question.replace(/\n+/g, ' ').trim();
+            const optionParts = getAvailableLetters(q)
+                .map(letter => `${letter}: ${q.options[letter].trim()}`);
+
+            const typeInstruction = isMulti
+                ? ` Multi-select question: select ${requiredCount} answers.`
+                : '';
+
+            let statusText = '';
+            if (state.checked) {
+                const selectedDesc = formatOptionListNatural(state.selected);
+                const correctDesc = formatOptionListNatural(correctArr);
+                statusText = state.isCorrect
+                    ? ` Status: Already answered correctly with ${selectedDesc}.`
+                    : ` Status: Already answered incorrectly with ${selectedDesc}. The correct answer is ${correctDesc}.`;
+            } else if (state.selected.length > 0) {
+                const selectedDesc = formatOptionListNatural(state.selected);
+                statusText = isMulti
+                    ? ` Currently selected (${state.selected.length} of ${requiredCount}): ${selectedDesc}.`
+                    : ` Currently selected: ${selectedDesc}.`;
+            }
+
+            return `Question ${index + 1} of ${total}.${typeInstruction} ${cleanPrompt} Options: ${optionParts.join('. ')}.${statusText}`;
+        }
+
+        function buildFullFeedbackSpeech(q, rawState) {
+            const state = normalizeAnswerState(rawState);
+            const correctArr = normalizeCorrectArray(q.correct);
+            const requiredCount = correctArr.length;
+            const isMulti = requiredCount > 1;
+
+            if (!state.checked) {
+                const letters = getAvailableLetters(q);
+                return isMulti
+                    ? `Answer not checked yet. Select ${requiredCount} options using keys ${letters[0]} through ${letters[letters.length - 1]}, then press Enter to check.`
+                    : `Answer not checked yet. Press ${letters[0]} through ${letters[letters.length - 1]} to select an answer, then press Enter to check.`;
+            }
+
+            const selectedDesc = state.selected
+                .map(l => `Option ${l}: ${q.options[l] || ''}`)
+                .join('; ');
+            const correctDesc = correctArr
+                .map(l => `Option ${l}: ${q.options[l] || ''}`)
+                .join('; ');
+
+            const paragraphs = (q.explanation || 'No detailed explanation provided.')
+                .trim()
+                .split(/\n\s*\n/)
+                .map(p => p.trim())
+                .filter(Boolean);
+            const fullExplanation = paragraphs.join(' ');
+
+            const verdict = state.isCorrect ? 'Correct!' : 'Incorrect!';
+            const answerLabel = correctArr.length > 1 ? 'The correct answers are' : 'The correct answer is';
+            return `${verdict} You selected ${selectedDesc}. ${answerLabel} ${correctDesc}. Detailed Explanation: ${fullExplanation}`;
+        }
+
+        function readCurrentQuestionAloud() {
+            if (document.getElementById('quiz-view').classList.contains('hidden')) return;
+            const q = activeQuestions[currentIndex];
+            const state = normalizeAnswerState(userAnswers[q.id]);
+            const speech = buildFullQuestionSpeech(q, currentIndex, activeQuestions.length, state);
+            announceAssertive(speech, 60);
+        }
+
+        function readCurrentExplanationAloud() {
+            if (document.getElementById('quiz-view').classList.contains('hidden')) return;
+            const q = activeQuestions[currentIndex];
+            const state = normalizeAnswerState(userAnswers[q.id]);
+            const speech = buildFullFeedbackSpeech(q, state);
+            announceAssertive(speech, 60);
+        }
+
+        function readCurrentScoreAloud() {
+            let correctCount = 0;
+            let checkedCount = 0;
+            activeQuestions.forEach(q => {
+                const ans = userAnswers[q.id];
+                if (ans && ans.checked) {
+                    checkedCount++;
+                    if (ans.isCorrect) correctCount++;
+                }
+            });
+            const total = activeQuestions.length;
+            announceAssertive(`Score: ${correctCount} correct out of ${checkedCount} answered. Currently on Question ${currentIndex + 1} of ${total}.`, 60);
+        }
+
+        // ==========================================
+        // 4. INITIALIZATION & STORAGE
+        // ==========================================
+        function initApp() {
+            loadQuestionsFromStorage();
+            activeQuestions = [...questions];
+            renderQuiz(false);
+            setupGlobalKeyboardShortcuts();
+        }
+
+        function loadQuestionsFromStorage() {
+            try {
+                const saved = localStorage.getItem(STORAGE_KEY);
+                if (saved) {
+                    const parsed = JSON.parse(saved);
+                    if (Array.isArray(parsed) && parsed.length > 0) {
+                        questions = parsed.map(normalizeQuestion);
+                        return;
+                    }
+                }
+            } catch (err) {
+                console.error("Failed to read from localStorage:", err);
+            }
+            questions = JSON.parse(JSON.stringify(DEFAULT_QUESTIONS)).map(normalizeQuestion);
+            saveQuestionsToStorage();
+        }
+
+        function saveQuestionsToStorage() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(questions));
+            } catch (err) {
+                showToast("Warning: Could not save to browser storage.", "error");
+            }
+            updateHeaderCounts();
+        }
+
+        function updateHeaderCounts() {
+            document.getElementById('header-total-q').textContent = questions.length;
+            document.getElementById('modal-q-count').textContent = questions.length;
+        }
+
+        // ==========================================
+        // 5. CORE QUIZ RENDERING & ACCESSIBLE INTERACTION
+        // ==========================================
+        function renderQuiz(shouldAnnounceQuestion = false) {
+            updateHeaderCounts();
+            updateScoreUI();
+            populateJumpDropdown();
+
+            if (activeQuestions.length === 0) {
+                activeQuestions = [...questions];
+            }
+
+            const q = activeQuestions[currentIndex];
+            const state = normalizeAnswerState(userAnswers[q.id]);
+            const correctArr = normalizeCorrectArray(q.correct);
+            const requiredCount = correctArr.length;
+            const isMulti = requiredCount > 1;
+            const total = activeQuestions.length;
+
+            // Update Progress Bar, Region Label & Counter
+            const progressPct = ((currentIndex + 1) / total) * 100;
+            const progressBarEl = document.getElementById('quiz-progressbar');
+            progressBarEl.setAttribute('aria-valuemax', total);
+            progressBarEl.setAttribute('aria-valuenow', currentIndex + 1);
+            progressBarEl.setAttribute('aria-valuetext', `Question ${currentIndex + 1} of ${total}`);
+            document.getElementById('progress-bar-fill').style.width = `${progressPct}%`;
+            document.getElementById('question-counter-badge').textContent = `Question ${currentIndex + 1} of ${total}`;
+            document.getElementById('jump-select').value = currentIndex;
+
+            const questionRegionEl = document.getElementById('question-region');
+            if (questionRegionEl) {
+                questionRegionEl.setAttribute(
+                    'aria-label',
+                    isMulti
+                        ? `Question ${currentIndex + 1} of ${total}, Select ${requiredCount} answers`
+                        : `Question ${currentIndex + 1} of ${total}`
+                );
+            }
+
+            // Update Multi-Select Indicator Badge
+            const multiBadge = document.getElementById('multi-select-badge');
+            if (isMulti) {
+                multiBadge.classList.remove('hidden');
+                multiBadge.textContent = `Select ${requiredCount} answers • Selected ${state.selected.length} of ${requiredCount}`;
+            } else {
+                multiBadge.classList.add('hidden');
+            }
+
+            // Update Status Pill (Answered / Unanswered)
+            const statusPill = document.getElementById('question-status-pill');
+            if (state.checked) {
+                statusPill.classList.remove('hidden');
+                if (state.isCorrect) {
+                    statusPill.className = "px-2.5 py-0.5 rounded-md text-xs font-bold bg-emerald-100 text-emerald-900 border border-emerald-300";
+                    statusPill.innerHTML = '<i class="fa-solid fa-check mr-1" aria-hidden="true"></i>Answered Correctly';
+                } else {
+                    statusPill.className = "px-2.5 py-0.5 rounded-md text-xs font-bold bg-rose-100 text-rose-900 border border-rose-300";
+                    statusPill.innerHTML = '<i class="fa-solid fa-xmark mr-1" aria-hidden="true"></i>Answered Incorrectly';
+                }
+            } else {
+                statusPill.classList.add('hidden');
+            }
+
+            // Render Question Prompt (preserving multi-line spacing cleanly)
+            const qHeadingEl = document.getElementById('question-heading');
+            qHeadingEl.innerHTML = '';
+            const qLines = q.question.split('\n');
+            qLines.forEach((line, i) => {
+                const span = document.createElement('span');
+                span.className = i > 0 ? 'block mt-2' : 'block';
+                span.textContent = line;
+                qHeadingEl.appendChild(span);
+            });
+            qHeadingEl.className = projectorMode
+                ? "text-2xl sm:text-3xl font-bold text-slate-900 leading-relaxed focus:outline-none focus-visible:ring-4 focus-visible:ring-indigo-500 rounded-lg"
+                : "text-xl sm:text-2xl font-bold text-slate-900 leading-relaxed focus:outline-none focus-visible:ring-4 focus-visible:ring-indigo-500 rounded-lg";
+
+            // Render Options (Semantic ARIA radiogroup for single-select, group + checkbox for multi-select)
+            const optionsContainer = document.getElementById('options-container');
+            optionsContainer.innerHTML = '';
+            optionsContainer.setAttribute('role', isMulti ? 'group' : 'radiogroup');
+
+            const availableLetters = getAvailableLetters(q);
+            const lastLetter = availableLetters[availableLetters.length - 1] || 'D';
+            const hintEl = document.getElementById('keyboard-hint-text');
+            if (hintEl) {
+                hintEl.textContent = isMulti
+                    ? `Multi-select: Select ${requiredCount} options using keys A through ${lastLetter} or 1 through ${availableLetters.length} (or Space), then press Enter to check your answer.`
+                    : `Press A through ${lastLetter} or 1 through ${availableLetters.length} (or Arrow keys) to select an option, then press Enter to check your answer.`;
+            }
+
+            availableLetters.forEach((letter, idx) => {
+                const isSelected = state.selected.includes(letter);
+                const isCorrectOption = correctArr.includes(letter);
+
+                // Roving tabindex: first selected option is tabbable, or first option if none selected
+                const firstSelected = state.selected[0];
+                const isTabbable = (firstSelected === letter) || (!firstSelected && idx === 0);
+
+                let btnClasses = "w-full text-left p-4 sm:p-5 rounded-2xl border-2 transition-all flex items-start gap-4 group focus:outline-none focus-visible:ring-4 focus-visible:ring-indigo-500 ";
+                let badgeClasses = isMulti
+                    ? "w-9 h-9 rounded-lg flex items-center justify-center font-extrabold text-sm shrink-0 transition-colors "
+                    : "w-9 h-9 rounded-xl flex items-center justify-center font-extrabold text-sm shrink-0 transition-colors ";
+                let rightIconHtml = "";
+                let srStatusLabel = "";
+
+                if (!state.checked) {
+                    btnClasses += "cursor-pointer ";
+                    if (isSelected) {
+                        btnClasses += "border-indigo-600 bg-indigo-50/90 shadow-sm";
+                        badgeClasses += "bg-indigo-600 text-white";
+                        if (isMulti) {
+                            rightIconHtml = '<i class="fa-solid fa-square-check text-indigo-600 text-xl ml-auto self-center shrink-0" aria-hidden="true"></i>';
+                        }
+                    } else {
+                        btnClasses += "border-slate-300 bg-white hover:border-indigo-400 hover:bg-slate-50";
+                        badgeClasses += "bg-slate-100 text-slate-800 group-hover:bg-indigo-100 group-hover:text-indigo-800";
+                        if (isMulti) {
+                            rightIconHtml = '<i class="fa-regular fa-square text-slate-400 text-xl ml-auto self-center shrink-0 group-hover:text-indigo-500" aria-hidden="true"></i>';
+                        }
+                    }
+                } else {
+                    btnClasses += "cursor-default ";
+                    if (isCorrectOption && isSelected) {
+                        btnClasses += "border-emerald-600 bg-emerald-50 shadow-sm";
+                        badgeClasses += "bg-emerald-700 text-white";
+                        rightIconHtml = '<i class="fa-solid fa-circle-check text-emerald-700 text-xl ml-auto self-center shrink-0" aria-hidden="true"></i>';
+                        srStatusLabel = ' (Correct Answer)';
+                    } else if (isCorrectOption && !isSelected) {
+                        btnClasses += "border-amber-500 bg-amber-50/90 shadow-sm";
+                        badgeClasses += "bg-amber-600 text-white";
+                        rightIconHtml = '<i class="fa-solid fa-circle-exclamation text-amber-700 text-xl ml-auto self-center shrink-0" aria-hidden="true"></i>';
+                        srStatusLabel = ' (Missed Correct Answer)';
+                    } else if (isSelected && !isCorrectOption) {
+                        btnClasses += "border-rose-600 bg-rose-50";
+                        badgeClasses += "bg-rose-700 text-white";
+                        rightIconHtml = '<i class="fa-solid fa-circle-xmark text-rose-700 text-xl ml-auto self-center shrink-0" aria-hidden="true"></i>';
+                        srStatusLabel = ' (Your Incorrect Selection)';
+                    } else {
+                        btnClasses += "border-slate-200 bg-white opacity-75";
+                        badgeClasses += "bg-slate-100 text-slate-600";
+                    }
+                }
+
+                const textSizeClass = projectorMode ? "text-lg sm:text-xl" : "text-base sm:text-lg";
+
+                const optionBtn = document.createElement('button');
+                optionBtn.type = 'button';
+                optionBtn.setAttribute('role', isMulti ? 'checkbox' : 'radio');
+                optionBtn.setAttribute('aria-checked', isSelected ? 'true' : 'false');
+                optionBtn.setAttribute('aria-disabled', state.checked ? 'true' : 'false');
+                optionBtn.setAttribute('tabindex', isTabbable ? '0' : '-1');
+                optionBtn.dataset.letter = letter;
+                optionBtn.className = btnClasses;
+
+                optionBtn.onclick = () => {
+                    if (!state.checked) {
+                        toggleOrSelectOption(letter, false, true);
+                    }
+                };
+
+                // Arrow key navigation & Enter/Space handling inside option group
+                optionBtn.onkeydown = (e) => handleOptionKeyDown(e, availableLetters, idx, state.checked, isMulti);
+
+                optionBtn.innerHTML = `
+                    <span class="${badgeClasses}" aria-hidden="true">${letter}</span>
+                    <span class="${textSizeClass} font-medium text-slate-900 leading-snug pt-1">
+                        <span class="sr-only">Option ${letter}: </span>${escapeHTML(q.options[letter])}<span class="sr-only">${srStatusLabel}</span>
+                    </span>
+                    ${rightIconHtml}
+                `;
+                optionsContainer.appendChild(optionBtn);
+            });
+
+            // Navigation & Check Buttons
+            document.getElementById('prev-btn').disabled = currentIndex === 0;
+            const checkBtn = document.getElementById('check-btn');
+            const isReadyToCheck = state.selected.length === requiredCount;
+            checkBtn.disabled = !isReadyToCheck || state.checked;
+            checkBtn.classList.toggle('hidden', state.checked);
+
+            const nextBtnText = document.getElementById('next-btn-text');
+            if (currentIndex === total - 1) {
+                nextBtnText.textContent = "Finish & Summary";
+            } else {
+                nextBtnText.textContent = "Next Question";
+            }
+
+            // Render Feedback & Detailed Explanation Card
+            renderFeedbackCard(q, state);
+
+            // Move focus to question region and announce complete question + options AFTER focus settles
+            if (shouldAnnounceQuestion) {
+                const fullSpeech = buildFullQuestionSpeech(q, currentIndex, total, state);
+                requestAnimationFrame(() => {
+                    if (questionRegionEl) {
+                        questionRegionEl.focus({ preventScroll: false });
+                    }
+                    announceAssertive(fullSpeech, 120);
+                });
+            }
+        }
+
+        function handleOptionKeyDown(e, availableLetters, currentOptionIdx, isChecked, isMulti) {
+            const key = e.key;
+
+            if (key === 'ArrowDown' || key === 'ArrowRight') {
+                e.preventDefault();
+                e.stopPropagation();
+                const nextIdx = (currentOptionIdx + 1) % availableLetters.length;
+                const nextLetter = availableLetters[nextIdx];
+                if (!isChecked && !isMulti) {
+                    toggleOrSelectOption(nextLetter, true, true);
+                } else {
+                    focusOptionButton(nextLetter);
+                }
+            } else if (key === 'ArrowUp' || key === 'ArrowLeft') {
+                e.preventDefault();
+                e.stopPropagation();
+                const prevIdx = (currentOptionIdx - 1 + availableLetters.length) % availableLetters.length;
+                const prevLetter = availableLetters[prevIdx];
+                if (!isChecked && !isMulti) {
+                    toggleOrSelectOption(prevLetter, true, true);
+                } else {
+                    focusOptionButton(prevLetter);
+                }
+            } else if (key === ' ') {
+                e.preventDefault();
+                e.stopPropagation();
+                const letter = availableLetters[currentOptionIdx];
+                if (!isChecked) {
+                    toggleOrSelectOption(letter, true, true);
+                }
+            } else if (key === 'Enter') {
+                e.preventDefault();
+                e.stopPropagation();
+                const letter = availableLetters[currentOptionIdx];
+                const q = activeQuestions[currentIndex];
+                const state = normalizeAnswerState(userAnswers[q.id]);
+                const requiredCount = normalizeCorrectArray(q.correct).length;
+
+                if (state.checked) {
+                    nextQuestion();
+                    return;
+                }
+
+                if (!isMulti) {
+                    if (state.selected.includes(letter)) {
+                        checkAnswer();
+                    } else {
+                        toggleOrSelectOption(letter, true, true);
+                    }
+                } else {
+                    if (state.selected.length === requiredCount) {
+                        checkAnswer();
+                    } else {
+                        toggleOrSelectOption(letter, true, true);
+                    }
+                }
+            }
+        }
+
+        function focusOptionButton(letter) {
+            const target = document.querySelector(`#options-container [data-letter="${letter}"]`);
+            if (target) target.focus();
+        }
+
+        function toggleOrSelectOption(letter, shouldFocusBtn = false, shouldAnnounceSelection = true) {
+            const q = activeQuestions[currentIndex];
+            const state = normalizeAnswerState(userAnswers[q.id]);
+            if (state.checked) return;
+            if (!q.options[letter]) return;
+
+            const correctArr = normalizeCorrectArray(q.correct);
+            const requiredCount = correctArr.length;
+            const isMulti = requiredCount > 1;
+            const optText = q.options[letter] || '';
+
+            if (!isMulti) {
+                userAnswers[q.id] = {
+                    selected: [letter],
+                    checked: false,
+                    isCorrect: false
+                };
+                renderQuiz(false);
+                if (shouldFocusBtn) {
+                    focusOptionButton(letter);
+                }
+                if (shouldAnnounceSelection) {
+                    announceAssertive(`Selected Option ${letter}: ${optText}. Press Enter again to check your answer.`, shouldFocusBtn ? 110 : 60);
+                }
+            } else {
+                let nextSelected = [...state.selected];
+                const existingIdx = nextSelected.indexOf(letter);
+                let actionVerb = '';
+
+                if (existingIdx !== -1) {
+                    nextSelected.splice(existingIdx, 1);
+                    actionVerb = 'deselected';
+                } else {
+                    if (nextSelected.length >= requiredCount) {
+                        announceAssertive(`You already selected ${requiredCount} of ${requiredCount} options (${formatOptionListNatural(nextSelected)}). Deselect one first, or press Enter to check your answer.`, shouldFocusBtn ? 110 : 60);
+                        return;
+                    }
+                    nextSelected.push(letter);
+                    nextSelected.sort();
+                    actionVerb = 'selected';
+                }
+
+                userAnswers[q.id] = {
+                    selected: nextSelected,
+                    checked: false,
+                    isCorrect: false
+                };
+                renderQuiz(false);
+                if (shouldFocusBtn) {
+                    focusOptionButton(letter);
+                }
+                if (shouldAnnounceSelection) {
+                    const remaining = requiredCount - nextSelected.length;
+                    const followUp = remaining === 0
+                        ? `Press Enter to check answer.`
+                        : `Select ${remaining} more.`;
+                    announceAssertive(`Option ${letter} ${actionVerb}: ${optText}. ${nextSelected.length} of ${requiredCount} selected. ${followUp}`, shouldFocusBtn ? 110 : 60);
+                }
+            }
+        }
+
+        function checkAnswer() {
+            const q = activeQuestions[currentIndex];
+            const state = normalizeAnswerState(userAnswers[q.id]);
+            const correctArr = normalizeCorrectArray(q.correct);
+            const requiredCount = correctArr.length;
+
+            if (state.checked) return;
+            if (state.selected.length !== requiredCount) {
+                const remaining = requiredCount - state.selected.length;
+                announceAssertive(`Please select ${requiredCount} options before checking your answer. Currently ${state.selected.length} of ${requiredCount} selected; select ${remaining} more.`, 60);
+                return;
+            }
+
+            const sortedSelected = [...state.selected].sort();
+            const isCorrect =
+                sortedSelected.length === correctArr.length &&
+                sortedSelected.every((val, idx) => val === correctArr[idx]);
+
+            userAnswers[q.id] = {
+                selected: sortedSelected,
+                checked: true,
+                isCorrect: isCorrect
+            };
+
+            renderQuiz(false);
+
+            const fullSpeech = buildFullFeedbackSpeech(q, userAnswers[q.id]);
+
+            // Move focus to the feedback card container first, then speak the complete result & explanation after 120ms so focus never interrupts the live speech
+            requestAnimationFrame(() => {
+                const feedbackCard = document.getElementById('feedback-card');
+                if (feedbackCard && !feedbackCard.classList.contains('hidden')) {
+                    feedbackCard.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                    feedbackCard.focus({ preventScroll: true });
+                }
+                announceAssertive(fullSpeech, 120);
+            });
+        }
+
+        function renderFeedbackCard(q, rawState) {
+            const state = normalizeAnswerState(rawState);
+            const card = document.getElementById('feedback-card');
+            if (!state.checked) {
+                card.classList.add('hidden');
+                return;
+            }
+
+            const correctArr = normalizeCorrectArray(q.correct);
+            const selectedDesc = formatOptionListNatural(state.selected);
+            const correctDesc = formatOptionListNatural(correctArr);
+
+            card.classList.remove('hidden');
+            const banner = document.getElementById('feedback-banner');
+            const icon = document.getElementById('feedback-icon');
+            const title = document.getElementById('feedback-title');
+            const subtitle = document.getElementById('feedback-subtitle');
+            const badge = document.getElementById('correct-letter-badge');
+
+            if (state.isCorrect) {
+                card.className = "rounded-3xl border-2 border-emerald-600 overflow-hidden shadow-md transition-all duration-300 focus:outline-none focus-visible:ring-4 focus-visible:ring-indigo-500";
+                banner.className = "px-6 py-4 bg-emerald-700 text-white flex flex-wrap items-center justify-between gap-2";
+                icon.className = "w-9 h-9 rounded-full bg-white text-emerald-700 flex items-center justify-center text-lg font-bold shrink-0";
+                icon.innerHTML = '<i class="fa-solid fa-check" aria-hidden="true"></i>';
+                title.textContent = "Correct!";
+                subtitle.textContent = `Great job! You selected ${selectedDesc}.`;
+                badge.className = "px-3.5 py-1.5 rounded-xl bg-emerald-800 text-white font-bold text-sm uppercase tracking-wide";
+            } else {
+                card.className = "rounded-3xl border-2 border-rose-600 overflow-hidden shadow-md transition-all duration-300 focus:outline-none focus-visible:ring-4 focus-visible:ring-indigo-500";
+                banner.className = "px-6 py-4 bg-rose-700 text-white flex flex-wrap items-center justify-between gap-2";
+                icon.className = "w-9 h-9 rounded-full bg-white text-rose-700 flex items-center justify-center text-lg font-bold shrink-0";
+                icon.innerHTML = '<i class="fa-solid fa-xmark" aria-hidden="true"></i>';
+                title.textContent = "Incorrect!";
+                subtitle.textContent = `You selected ${selectedDesc}. Review the breakdown below.`;
+                badge.className = "px-3.5 py-1.5 rounded-xl bg-rose-800 text-white font-bold text-sm uppercase tracking-wide";
+            }
+
+            badge.textContent = correctArr.length > 1
+                ? `Correct Answers: ${correctDesc}`
+                : `Correct Answer: ${correctDesc}`;
+
+            // Format multi-paragraph explanation cleanly
+            const expContainer = document.getElementById('explanation-content');
+            expContainer.innerHTML = '';
+            const explanationText = (q.explanation || "No explanation provided for this question.").trim();
+            const paragraphs = explanationText.split(/\n\s*\n/);
+
+            const textSize = projectorMode ? "text-lg sm:text-xl" : "text-base sm:text-lg";
+            paragraphs.forEach((para, idx) => {
+                const p = document.createElement('p');
+                p.className = `${textSize} leading-relaxed ${idx === 0 ? 'font-medium text-slate-900 bg-slate-50 p-4 rounded-2xl border border-slate-200' : 'text-slate-800 pl-3 border-l-4 border-slate-300'}`;
+                p.textContent = para.trim();
+                expContainer.appendChild(p);
+            });
+        }
+
+        function updateScoreUI() {
+            let correctCount = 0;
+            let checkedCount = 0;
+
+            activeQuestions.forEach(q => {
+                const ans = userAnswers[q.id];
+                if (ans && ans.checked) {
+                    checkedCount++;
+                    if (ans.isCorrect) correctCount++;
+                }
+            });
+
+            document.getElementById('live-score').textContent = correctCount;
+            document.getElementById('answered-count').textContent = checkedCount;
+        }
+
+        // ==========================================
+        // 6. GLOBAL KEYBOARD SHORTCUTS
+        // ==========================================
+        function setupGlobalKeyboardShortcuts() {
+            document.addEventListener('keydown', (e) => {
+                // Close modals on Escape
+                if (e.key === 'Escape') {
+                    if (!document.getElementById('manage-modal').classList.contains('hidden')) {
+                        closeManageModal();
+                        return;
+                    }
+                    if (!document.getElementById('shortcuts-modal').classList.contains('hidden')) {
+                        closeShortcutsModal();
+                        return;
+                    }
+                }
+
+                // Trap focus inside open modals
+                if (!document.getElementById('manage-modal').classList.contains('hidden')) {
+                    trapModalFocus(e, document.getElementById('manage-modal'));
+                    return;
+                }
+                if (!document.getElementById('shortcuts-modal').classList.contains('hidden')) {
+                    trapModalFocus(e, document.getElementById('shortcuts-modal'));
+                    return;
+                }
+
+                // Ignore shortcuts when typing inside inputs/textareas/selects
+                const tag = document.activeElement ? document.activeElement.tagName.toLowerCase() : '';
+                if (tag === 'input' || tag === 'textarea' || tag === 'select') return;
+
+                // Ignore if summary screen is active
+                if (document.getElementById('quiz-view').classList.contains('hidden')) return;
+
+                const keyLower = e.key.toLowerCase();
+
+                // Alt+N = Next Question, Alt+P = Previous Question, Alt+Q/E/S = Read Aloud
+                if (e.altKey && !e.ctrlKey && !e.metaKey) {
+                    if (keyLower === 'n') {
+                        e.preventDefault();
+                        nextQuestion();
+                        return;
+                    }
+                    if (keyLower === 'p') {
+                        e.preventDefault();
+                        prevQuestion();
+                        return;
+                    }
+                    if (keyLower === 'q') {
+                        e.preventDefault();
+                        readCurrentQuestionAloud();
+                        return;
+                    }
+                    if (keyLower === 'e') {
+                        e.preventDefault();
+                        readCurrentExplanationAloud();
+                        return;
+                    }
+                    if (keyLower === 's') {
+                        e.preventDefault();
+                        readCurrentScoreAloud();
+                        return;
+                    }
+                }
+
+                // Unmodified single-key shortcuts
+                if (!e.ctrlKey && !e.metaKey && !e.altKey) {
+                    const keyUpper = e.key.toUpperCase();
+                    const q = activeQuestions[currentIndex];
+                    const availableLetters = getAvailableLetters(q);
+
+                    // Re-read question (R)
+                    if (keyUpper === 'R') {
+                        e.preventDefault();
+                        readCurrentQuestionAloud();
+                        return;
+                    }
+
+                    // 'E' selects Option E if the current question has 5+ options; otherwise re-reads explanation aloud
+                    if (keyUpper === 'E' && !availableLetters.includes('E')) {
+                        e.preventDefault();
+                        readCurrentExplanationAloud();
+                        return;
+                    }
+
+                    // Enter key: check answer if required options are selected, or move to next question if already checked
+                    if (e.key === 'Enter') {
+                        const activeEl = document.activeElement;
+                        const role = activeEl ? activeEl.getAttribute('role') : null;
+                        const isOtherButton = activeEl && activeEl.tagName.toLowerCase() === 'button' && role !== 'radio' && role !== 'checkbox' && activeEl.id !== 'check-btn';
+                        if (!isOtherButton) {
+                            const state = normalizeAnswerState(userAnswers[q.id]);
+                            const requiredCount = normalizeCorrectArray(q.correct).length;
+                            if (state.checked) {
+                                e.preventDefault();
+                                nextQuestion();
+                                return;
+                            } else if (state.selected.length === requiredCount) {
+                                e.preventDefault();
+                                checkAnswer();
+                                return;
+                            }
+                        }
+                    }
+
+                    // Direct option selection/toggle shortcuts: A/B/C/D/E/F/G or 1/2/3/4/5/6/7
+                    const keyMap = {
+                        'A': 'A', '1': 'A',
+                        'B': 'B', '2': 'B',
+                        'C': 'C', '3': 'C',
+                        'D': 'D', '4': 'D',
+                        'E': 'E', '5': 'E',
+                        'F': 'F', '6': 'F',
+                        'G': 'G', '7': 'G'
+                    };
+                    const mappedLetter = keyMap[keyUpper];
+                    if (mappedLetter && availableLetters.includes(mappedLetter)) {
+                        const state = normalizeAnswerState(userAnswers[q.id]);
+                        if (!state.checked) {
+                            e.preventDefault();
+                            toggleOrSelectOption(mappedLetter, true, true);
+                        } else {
+                            announceAssertive(`This question has already been answered. Press Alt plus N for the next question, or Alt plus E to hear the explanation again.`, 60);
+                        }
+                    }
+                }
+            });
+        }
+
+        function trapModalFocus(e, modalEl) {
+            if (e.key !== 'Tab') return;
+            const focusable = Array.from(modalEl.querySelectorAll('button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])'))
+                .filter(el => el.offsetParent !== null);
+            if (focusable.length === 0) return;
+
+            const first = focusable[0];
+            const last = focusable[focusable.length - 1];
+
+            if (e.shiftKey && document.activeElement === first) {
+                e.preventDefault();
+                last.focus();
+            } else if (!e.shiftKey && document.activeElement === last) {
+                e.preventDefault();
+                first.focus();
+            }
+        }
+
+        // ==========================================
+        // 7. NAVIGATION, SHUFFLE & SUMMARY SCREEN
+        // ==========================================
+        function prevQuestion() {
+            if (currentIndex > 0) {
+                currentIndex--;
+                renderQuiz(true);
+            }
+        }
+
+        function nextQuestion() {
+            if (currentIndex < activeQuestions.length - 1) {
+                currentIndex++;
+                renderQuiz(true);
+            } else {
+                showSummaryScreen();
+            }
+        }
+
+        function jumpToQuestion(indexStr) {
+            const idx = parseInt(indexStr, 10);
+            if (!isNaN(idx) && idx >= 0 && idx < activeQuestions.length) {
+                currentIndex = idx;
+                renderQuiz(true);
+            }
+        }
+
+        function populateJumpDropdown() {
+            const select = document.getElementById('jump-select');
+            select.innerHTML = '';
+            activeQuestions.forEach((q, idx) => {
+                const opt = document.createElement('option');
+                opt.value = idx;
+                const ans = userAnswers[q.id];
+                let statusText = '';
+                if (ans && ans.checked) {
+                    statusText = ans.isCorrect ? ' (Correct)' : ' (Incorrect)';
+                }
+                const shortTitle = q.question.length > 35 ? q.question.substring(0, 35) + '...' : q.question;
+                opt.textContent = `Question ${idx + 1}${statusText} — ${shortTitle}`;
+                select.appendChild(opt);
+            });
+            select.value = currentIndex;
+        }
+
+        function shuffleQuestions() {
+            for (let i = activeQuestions.length - 1; i > 0; i--) {
+                const j = Math.floor(Math.random() * (i + 1));
+                [activeQuestions[i], activeQuestions[j]] = [activeQuestions[j], activeQuestions[i]];
+            }
+            currentIndex = 0;
+            renderQuiz(true);
+        }
+
+        function toggleProjectorMode() {
+            projectorMode = !projectorMode;
+            const btn = document.getElementById('toggle-projector-btn');
+            btn.setAttribute('aria-pressed', projectorMode ? 'true' : 'false');
+            if (projectorMode) {
+                btn.classList.add('bg-indigo-50', 'border-indigo-400', 'text-indigo-800');
+                showToast("Projector Large Text enabled.", "info");
+            } else {
+                btn.classList.remove('bg-indigo-50', 'border-indigo-400', 'text-indigo-800');
+                showToast("Projector Large Text disabled.", "info");
+            }
+            renderQuiz(false);
+        }
+
+        function showSummaryScreen() {
+            document.getElementById('quiz-view').classList.add('hidden');
+            document.getElementById('summary-view').classList.remove('hidden');
+
+            let correct = 0;
+            let missed = 0;
+            const total = activeQuestions.length;
+
+            activeQuestions.forEach(q => {
+                const ans = userAnswers[q.id];
+                if (ans && ans.checked && ans.isCorrect) {
+                    correct++;
+                } else {
+                    missed++;
+                }
+            });
+
+            const percent = total > 0 ? Math.round((correct / total) * 100) : 0;
+
+            document.getElementById('summary-score').textContent = `${correct}/${total}`;
+            document.getElementById('summary-percent').textContent = `${percent}%`;
+            document.getElementById('summary-missed').textContent = missed;
+
+            const reviewBtn = document.getElementById('review-missed-btn');
+            if (missed === 0) {
+                reviewBtn.classList.add('hidden');
+            } else {
+                reviewBtn.classList.remove('hidden');
+            }
+
+            const summaryHeading = document.getElementById('summary-heading');
+            requestAnimationFrame(() => {
+                summaryHeading.focus();
+                announceAssertive(`Session complete! You scored ${correct} out of ${total}, which is ${percent} percent, with ${missed} missed questions.`, 120);
+            });
+        }
+
+        function reviewMissedQuestions() {
+            const missedList = activeQuestions.filter(q => {
+                const ans = userAnswers[q.id];
+                return !(ans && ans.checked && ans.isCorrect);
+            });
+
+            if (missedList.length === 0) return;
+
+            missedList.forEach(q => {
+                delete userAnswers[q.id];
+            });
+
+            activeQuestions = missedList;
+            currentIndex = 0;
+
+            document.getElementById('summary-view').classList.add('hidden');
+            document.getElementById('quiz-view').classList.remove('hidden');
+            renderQuiz(true);
+        }
+
+        function restartQuiz(shouldShuffle) {
+            userAnswers = {};
+            activeQuestions = [...questions];
+            if (shouldShuffle) {
+                for (let i = activeQuestions.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [activeQuestions[i], activeQuestions[j]] = [activeQuestions[j], activeQuestions[i]];
+                }
+            }
+            currentIndex = 0;
+            document.getElementById('summary-view').classList.add('hidden');
+            document.getElementById('quiz-view').classList.remove('hidden');
+            renderQuiz(true);
+        }
+
+        // ==========================================
+        // 8. ACCESSIBLE MODALS (MANAGE & SHORTCUTS)
+        // ==========================================
+        function openShortcutsModal() {
+            lastFocusedBeforeModal = document.activeElement;
+            const modal = document.getElementById('shortcuts-modal');
+            modal.classList.remove('hidden');
+            const closeBtn = modal.querySelector('button');
+            if (closeBtn) closeBtn.focus();
+        }
+
+        function closeShortcutsModal() {
+            document.getElementById('shortcuts-modal').classList.add('hidden');
+            if (lastFocusedBeforeModal) lastFocusedBeforeModal.focus();
+        }
+
+        function openManageModal() {
+            lastFocusedBeforeModal = document.activeElement;
+            const modal = document.getElementById('manage-modal');
+            modal.classList.remove('hidden');
+            renderQuestionListInModal();
+            const closeBtn = modal.querySelector('button');
+            if (closeBtn) closeBtn.focus();
+        }
+
+        function closeManageModal() {
+            document.getElementById('manage-modal').classList.add('hidden');
+            cancelResetSample();
+            if (lastFocusedBeforeModal) lastFocusedBeforeModal.focus();
+        }
+
+        function switchModalTab(tabName) {
+            ['list', 'bulk', 'single'].forEach(name => {
+                const tabEl = document.getElementById(`modal-tab-${name}`);
+                const btnEl = document.getElementById(`tab-btn-${name}`);
+                if (name === tabName) {
+                    tabEl.classList.remove('hidden');
+                    btnEl.setAttribute('aria-selected', 'true');
+                    btnEl.className = "py-3.5 border-b-2 border-indigo-600 text-indigo-700 transition whitespace-nowrap focus:outline-none focus-visible:ring-4 focus-visible:ring-indigo-500";
+                } else {
+                    tabEl.classList.add('hidden');
+                    btnEl.setAttribute('aria-selected', 'false');
+                    btnEl.className = "py-3.5 border-b-2 border-transparent text-slate-600 hover:text-slate-900 transition whitespace-nowrap focus:outline-none focus-visible:ring-4 focus-visible:ring-indigo-500";
+                }
+            });
+            if (tabName === 'list') {
+                renderQuestionListInModal();
+            }
+        }
+
+        function insertBulkTemplate() {
+            const template = `Q: What protocol translates domain names like example.com into IP addresses?
+A: DHCP
+B: DNS
+C: ARP
+D: ICMP
+Answer: B
+Explanation: DNS (Domain Name System) resolves human-readable domain names into IP addresses.
+
+DHCP assigns IP addresses automatically to devices on a network.
+
+ARP maps IP addresses to physical MAC addresses on a local network.
+---
+Q: Which two protocols operate at the Transport layer of the OSI model? (Select two.)
+A: IP
+B: TCP
+C: ARP
+D: UDP
+E: ICMP
+Answer: B, D
+Explanation: TCP and UDP operate at Layer 4 (Transport Layer) of the OSI model.
+
+IP, ARP, and ICMP operate at Layer 3 (Network Layer).`;
+            document.getElementById('bulk-input-area').value = template;
+            showToast("Format template loaded into text box.", "info");
+        }
+
+        function handleFileUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                document.getElementById('bulk-input-area').value = e.target.result;
+                showToast(`Loaded "${file.name}". Click Import Questions to apply.`, "info");
+            };
+            reader.readAsText(file);
+            event.target.value = '';
+        }
+
+        function processBulkImport() {
+            const rawText = document.getElementById('bulk-input-area').value.trim();
+            if (!rawText) {
+                showToast("Please paste questions or load a template first.", "error");
+                return;
+            }
+
+            let imported = [];
+
+            if (rawText.startsWith('[') || rawText.startsWith('{')) {
+                try {
+                    const parsed = JSON.parse(rawText);
+                    const arr = Array.isArray(parsed) ? parsed : [parsed];
+                    arr.forEach((item, idx) => {
+                        const correctArr = normalizeCorrectArray(item.correct);
+                        if (item.question && item.options && correctArr.length > 0) {
+                            const opts = {};
+                            OPTION_LETTERS.forEach(l => {
+                                if (item.options[l] && String(item.options[l]).trim()) {
+                                    opts[l] = String(item.options[l]).trim();
+                                }
+                            });
+                            imported.push({
+                                id: item.id || `q-${Date.now()}-${idx}`,
+                                question: String(item.question).trim(),
+                                options: opts,
+                                correct: correctArr,
+                                explanation: String(item.explanation || '').trim()
+                            });
+                        }
+                    });
+                } catch (e) {
+                    showToast("Invalid JSON format. Check brackets and quotes.", "error");
+                    return;
+                }
+            } else {
+                const blocks = rawText.split(/\n-{3,}\n/);
+                blocks.forEach((block, idx) => {
+                    const lines = block.trim().split('\n');
+                    let qText = '';
+                    const opts = {};
+                    let correctArr = [];
+                    let expLines = [];
+                    let inExplanation = false;
+
+                    lines.forEach(line => {
+                        const trimmed = line.trim();
+                        if (inExplanation) {
+                            expLines.push(line);
+                        } else if (/^(Q:|Question:|\d+[\.\)])\s*/i.test(trimmed) && !qText) {
+                            qText = trimmed.replace(/^(Q:|Question:|\d+[\.\)])\s*/i, '').trim();
+                        } else if (/^([A-G])[\.\):]\s*/i.test(trimmed)) {
+                            const match = trimmed.match(/^([A-G])[\.\):]\s*(.*)$/i);
+                            if (match) {
+                                opts[match[1].toUpperCase()] = match[2].trim();
+                            }
+                        } else if (/^(Answers?|Correct):\s*/i.test(trimmed)) {
+                            const rawAns = trimmed.replace(/^(Answers?|Correct):\s*/i, '').trim();
+                            correctArr = normalizeCorrectArray(rawAns);
+                        } else if (/^Explanation:\s*/i.test(trimmed)) {
+                            inExplanation = true;
+                            const firstExp = trimmed.replace(/^Explanation:\s*/i, '').trim();
+                            if (firstExp) expLines.push(firstExp);
+                        } else if (!qText && trimmed.length > 0) {
+                            qText = trimmed;
+                        }
+                    });
+
+                    if (qText && opts.A && opts.B && correctArr.length > 0) {
+                        imported.push({
+                            id: `q-${Date.now()}-${idx}`,
+                            question: qText,
+                            options: opts,
+                            correct: correctArr,
+                            explanation: expLines.join('\n').trim()
+                        });
+                    }
+                });
+            }
+
+            if (imported.length === 0) {
+                showToast("Could not detect valid questions. Check the format template.", "error");
+                return;
+            }
+
+            const mode = document.querySelector('input[name="importMode"]:checked').value;
+            if (mode === 'replace') {
+                questions = imported;
+                userAnswers = {};
+                currentIndex = 0;
+            } else {
+                questions = [...questions, ...imported];
+            }
+
+            activeQuestions = [...questions];
+            saveQuestionsToStorage();
+            document.getElementById('bulk-input-area').value = '';
+            document.getElementById('summary-view').classList.add('hidden');
+            document.getElementById('quiz-view').classList.remove('hidden');
+            renderQuiz(false);
+            renderQuestionListInModal();
+            showToast(`Successfully imported ${imported.length} question(s).`, "success");
+        }
+
+        function addSingleQuestion() {
+            const qText = document.getElementById('single-q-text').value.trim();
+            const opts = {};
+            OPTION_LETTERS.forEach(l => {
+                const el = document.getElementById(`single-opt-${l.toLowerCase()}`);
+                if (el && el.value.trim()) {
+                    opts[l] = el.value.trim();
+                }
+            });
+            const correctRaw = document.getElementById('single-correct').value.trim();
+            const correctArr = normalizeCorrectArray(correctRaw).filter(l => Boolean(opts[l]));
+            const explanation = document.getElementById('single-explanation').value.trim();
+
+            if (!qText || !opts.A || !opts.B) {
+                showToast("Please enter a question and at least Options A and B.", "error");
+                return;
+            }
+
+            if (correctArr.length === 0) {
+                showToast("Please enter valid correct answer letter(s) matching populated options (e.g. A or B, C).", "error");
+                return;
+            }
+
+            const newQ = {
+                id: `q-${Date.now()}`,
+                question: qText,
+                options: opts,
+                correct: correctArr,
+                explanation: explanation
+            };
+
+            questions.push(newQ);
+            activeQuestions = [...questions];
+            saveQuestionsToStorage();
+
+            document.getElementById('single-q-text').value = '';
+            OPTION_LETTERS.forEach(l => {
+                const el = document.getElementById(`single-opt-${l.toLowerCase()}`);
+                if (el) el.value = '';
+            });
+            document.getElementById('single-correct').value = '';
+            document.getElementById('single-explanation').value = '';
+
+            currentIndex = activeQuestions.length - 1;
+            document.getElementById('summary-view').classList.add('hidden');
+            document.getElementById('quiz-view').classList.remove('hidden');
+            renderQuiz(false);
+            showToast("Question added to your bank.", "success");
+        }
+
+        function renderQuestionListInModal() {
+            const container = document.getElementById('question-list-container');
+            container.innerHTML = '';
+
+            questions.forEach((q, idx) => {
+                const correctArr = normalizeCorrectArray(q.correct);
+                const ansBadgeText = correctArr.length > 1
+                    ? `Answers: ${correctArr.join(', ')}`
+                    : `Answer: ${correctArr[0]}`;
+                const row = document.createElement('div');
+                row.className = "p-3.5 rounded-2xl border border-slate-200 bg-slate-50 flex items-center justify-between gap-3";
+                row.innerHTML = `
+                    <div class="min-w-0 flex-1">
+                        <div class="flex flex-wrap items-center gap-2 mb-1">
+                            <span class="px-2 py-0.5 rounded bg-indigo-100 text-indigo-800 font-bold text-xs">Question ${idx + 1}</span>
+                            <span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-bold text-xs">${ansBadgeText}</span>
+                            ${correctArr.length > 1 ? '<span class="px-2 py-0.5 rounded bg-amber-100 text-amber-900 font-bold text-xs">Multi-Select</span>' : ''}
+                        </div>
+                        <p class="text-sm font-medium text-slate-900 truncate">${escapeHTML(q.question)}</p>
+                    </div>
+                    <div class="flex items-center gap-1.5 shrink-0">
+                        <button type="button" onclick="jumpFromModal(${idx})" aria-label="View Question ${idx + 1}" class="px-3 py-1.5 rounded-lg bg-white border border-slate-300 hover:bg-slate-100 text-slate-800 text-xs font-semibold focus:outline-none focus-visible:ring-4 focus-visible:ring-indigo-500">
+                            View
+                        </button>
+                        <button type="button" onclick="deleteQuestion(${idx})" aria-label="Delete Question ${idx + 1}" class="p-2 rounded-lg text-rose-700 hover:bg-rose-100 transition focus:outline-none focus-visible:ring-4 focus-visible:ring-rose-500">
+                            <i class="fa-solid fa-trash-can" aria-hidden="true"></i>
+                        </button>
+                    </div>
+                `;
+                container.appendChild(row);
+            });
+        }
+
+        function jumpFromModal(idx) {
+            activeQuestions = [...questions];
+            currentIndex = idx;
+            closeManageModal();
+            document.getElementById('summary-view').classList.add('hidden');
+            document.getElementById('quiz-view').classList.remove('hidden');
+            renderQuiz(true);
+        }
+
+        function deleteQuestion(idx) {
+            if (questions.length <= 1) {
+                showToast("You must keep at least 1 question in the bank.", "error");
+                return;
+            }
+            const removed = questions.splice(idx, 1)[0];
+            delete userAnswers[removed.id];
+            activeQuestions = [...questions];
+            if (currentIndex >= activeQuestions.length) {
+                currentIndex = Math.max(0, activeQuestions.length - 1);
+            }
+            saveQuestionsToStorage();
+            renderQuestionListInModal();
+            renderQuiz(false);
+            showToast(`Deleted Question ${idx + 1}.`, "info");
+        }
+
+        function exportQuestionsJSON() {
+            const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(questions, null, 2));
+            const downloadAnchor = document.createElement('a');
+            downloadAnchor.setAttribute("href", dataStr);
+            downloadAnchor.setAttribute("download", `comptia_core1_module3_${questions.length}_questions.json`);
+            document.body.appendChild(downloadAnchor);
+            downloadAnchor.click();
+            downloadAnchor.remove();
+            showToast("Backup JSON downloaded.", "success");
+        }
+
+        function confirmResetSample() {
+            const box = document.getElementById('reset-confirm-box');
+            box.classList.remove('hidden');
+            const confirmBtn = box.querySelector('button');
+            if (confirmBtn) confirmBtn.focus();
+        }
+
+        function cancelResetSample() {
+            document.getElementById('reset-confirm-box').classList.add('hidden');
+        }
+
+        function executeResetSample() {
+            questions = JSON.parse(JSON.stringify(DEFAULT_QUESTIONS)).map(normalizeQuestion);
+            activeQuestions = [...questions];
+            userAnswers = {};
+            currentIndex = 0;
+            saveQuestionsToStorage();
+            cancelResetSample();
+            renderQuestionListInModal();
+            document.getElementById('summary-view').classList.add('hidden');
+            document.getElementById('quiz-view').classList.remove('hidden');
+            renderQuiz(false);
+            showToast("Reset to all 50 default CompTIA Core 1 Module 3 questions.", "info");
+        }
+
+        // ==========================================
+        // 9. UTILITIES & ACCESSIBLE TOAST NOTIFICATIONS
+        // ==========================================
+        function escapeHTML(str) {
+            const div = document.createElement('div');
+            div.textContent = str;
+            return div.innerHTML;
+        }
+
+        function showToast(message, type = 'info') {
+            announcePolite(message);
+
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+
+            let colors = "bg-slate-900 text-white";
+            let icon = "fa-circle-info";
+            if (type === 'success') {
+                colors = "bg-emerald-700 text-white";
+                icon = "fa-circle-check";
+            } else if (type === 'error') {
+                colors = "bg-rose-700 text-white";
+                icon = "fa-circle-exclamation";
+            }
+
+            toast.className = `${colors} px-4 py-3 rounded-2xl shadow-lg text-sm font-semibold flex items-center gap-2.5 transform transition-all duration-300 translate-y-2 opacity-0`;
+            toast.innerHTML = `<i class="fa-solid ${icon}" aria-hidden="true"></i><span>${escapeHTML(message)}</span>`;
+
+            container.appendChild(toast);
+            requestAnimationFrame(() => {
+                toast.classList.remove('translate-y-2', 'opacity-0');
+            });
+
+            setTimeout(() => {
+                toast.classList.add('opacity-0', 'translate-y-2');
+                setTimeout(() => toast.remove(), 300);
+            }, 3200);
+        }
+
+        // Start Application on Load
+        window.addEventListener('DOMContentLoaded', initApp);
+    </script>
+</body>
+</html>
